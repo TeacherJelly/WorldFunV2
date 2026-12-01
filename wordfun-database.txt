@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-01T13:59:44.564Z
+@SAVED_AT: 2026-12-01T13:59:48.570Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 19
 
@@ -28,7 +28,7 @@ voicePitch = 1.08
 voiceRate = 0.88
 twoPlayerConfig = {"vocabMode":"random","targetScore":5}
 githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordfun-database.txt","autoLoadOnStart":true,"autoSaveOnline":true}
-wordWizardsProgress = {"stars":{},"unlocked":{"word":1,"sentence":1,"wordScramble":1,"sentenceScramble":1},"hints":0,"coins":120,"energy":15,"maxEnergy":20,"gems":3,"berries":15,"apples":17,"largeText":false,"reduceMotion":false,"sourceMode":"all_custom"}
+wordWizardsProgress = {"stars":{},"unlocked":{"word":1,"sentence":1,"wordScramble":1,"sentenceScramble":1},"hints":0,"coins":120,"energy":15,"maxEnergy":20,"gems":3,"berries":15,"apples":17,"largeText":false,"reduceMotion":false,"sourceMode":"classic_pack"}
 
 [FOLDERS]
 # Each [FOLDER] block stores a vocabulary folder.
