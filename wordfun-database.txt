@@ -5,13 +5,13 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-01T14:28:56.217Z
+@SAVED_AT: 2026-12-01T14:31:01.777Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 19
 
 [SETTINGS]
 gameMode = spelling
-playerMode = two
+playerMode = single
 interactionMode = swap_line
 selectedFolderId = folder-1795690214340-th6m
 showNumberHints = false
