@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T14:40:53.044Z
+@SAVED_AT: 2026-12-02T14:41:21.272Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 21
 
@@ -71,7 +71,7 @@ id = folder-1795690214340-th6m
 name = Sentence Folder1
 description = Testing!!!
 createdAt = 2026-11-26T10:50:14.340Z
-updatedAt = 2026-12-02T14:40:51.505Z
+updatedAt = 2026-12-02T14:41:19.740Z
 
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
@@ -290,7 +290,7 @@ id = custom-1795690286169-xuo6
 folderId = folder-1795690214340-th6m
 mode = sentence
 category = Vocabulary Fun
-text = She is pretty
+text = You are fabulous.
 hint = 3-word vocabulary fun sentence starting with "She"!
 isCustom = true
 imageName = Auto-generated letter badge
