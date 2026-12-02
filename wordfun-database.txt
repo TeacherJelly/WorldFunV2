@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T15:02:30.702Z
+@SAVED_AT: 2026-12-02T15:03:02.949Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 21
 
@@ -21,7 +21,7 @@ uiTheme = window_pixels
 launcherAudio = {"musicEnabled":false,"musicVolume":0.25,"sfxEnabled":true,"sfxVolume":0.75,"soundEventsEnabled":true,"soundEventsVolume":0.85}
 musicEnabled = true
 musicTrackId = 3
-musicVolume = 0.11
+musicVolume = 0.05
 sfxEnabled = true
 sfxVolume = 0.75
 soundEventsVolume = 0.85
