@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T14:41:45.994Z
+@SAVED_AT: 2026-12-02T14:42:24.878Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 21
 
@@ -71,7 +71,7 @@ id = folder-1795690214340-th6m
 name = Sentence Folder1
 description = Testing!!!
 createdAt = 2026-11-26T10:50:14.340Z
-updatedAt = 2026-12-02T14:41:44.458Z
+updatedAt = 2026-12-02T14:42:23.343Z
 
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
@@ -301,7 +301,7 @@ id = custom-1795690275899-wkt2
 folderId = folder-1795690214340-th6m
 mode = sentence
 category = Vocabulary Fun
-text = You are gorgeous.
+text = You are lovely.
 hint = 3-word giraffe sentence starting with "I"!
 isCustom = true
 imageName = Auto-matched: Giraffe
