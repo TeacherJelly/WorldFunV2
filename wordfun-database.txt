@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T13:23:16.708Z
+@SAVED_AT: 2026-12-02T13:28:04.620Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 19
 
@@ -28,7 +28,7 @@ voicePitch = 1.08
 voiceRate = 0.88
 twoPlayerConfig = {"vocabMode":"random","targetScore":5}
 githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordfun-database.txt","autoLoadOnStart":true,"autoSaveOnline":true}
-wordWizardsProgress = {"stars":{"wordScramble-1":3,"word-1":3,"word-2":1,"sentence-1":3,"wordScramble-2":3,"sentenceScramble-1":3,"wordScramble-3":3,"wordScramble-4":3,"wordScramble-5":3,"wordScramble-6":3,"wordScramble-7":3,"wordScramble-8":2,"wordScramble-9":3,"wordScramble-10":3},"unlocked":{"word":3,"sentence":2,"wordScramble":10,"sentenceScramble":2},"hints":1,"coins":7550,"energy":20,"maxEnergy":20,"gems":49,"berries":350,"apples":259,"largeText":true,"reduceMotion":true,"sourceMode":"global_folder"}
+wordWizardsProgress = {"stars":{"wordScramble-1":3,"word-1":3,"word-2":1,"sentence-1":3,"wordScramble-2":3,"sentenceScramble-1":3,"wordScramble-3":3,"wordScramble-4":3,"wordScramble-5":3,"wordScramble-6":3,"wordScramble-7":3,"wordScramble-8":2,"wordScramble-9":3,"wordScramble-10":3},"unlocked":{"word":3,"sentence":2,"wordScramble":10,"sentenceScramble":2},"hints":1,"coins":7230,"energy":20,"maxEnergy":20,"gems":49,"berries":390,"apples":299,"largeText":true,"reduceMotion":true,"sourceMode":"global_folder"}
 
 [FOLDERS]
 # Each [FOLDER] block stores a vocabulary folder.
