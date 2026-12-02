@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T13:50:33.333Z
+@SAVED_AT: 2026-12-02T13:50:45.112Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 19
 
@@ -18,7 +18,7 @@ showNumberHints = false
 theme = light
 uiTheme = water_color_blue
 musicEnabled = true
-musicTrackId = 2
+musicTrackId = 3
 musicVolume = 0.5
 sfxEnabled = true
 sfxVolume = 0.75
