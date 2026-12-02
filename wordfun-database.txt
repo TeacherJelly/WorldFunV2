@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-02T14:36:43.018Z
+@SAVED_AT: 2026-12-02T14:40:02.880Z
 @FOLDER_COUNT: 6
 @ITEM_COUNT: 19
 
@@ -68,10 +68,10 @@ updatedAt = 2026-11-26T12:03:35.699Z
 
 [FOLDER]
 id = folder-1795690214340-th6m
-name = Sample Folder
+name = Sentence Folder1
 description = Testing!!!
 createdAt = 2026-11-26T10:50:14.340Z
-updatedAt = 2026-11-26T10:51:34.696Z
+updatedAt = 2026-12-02T14:40:01.371Z
 
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
