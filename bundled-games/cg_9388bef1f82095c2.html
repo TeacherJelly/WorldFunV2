@@ -1,0 +1,4149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script data-wordfun-runtime="1">
+(function(){
+  'use strict';
+  var BRIDGE_TAG = 'WORDFUN_CUSTOM_GAME';
+  function postHost(kind, payload) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: BRIDGE_TAG, kind: kind, payload: payload }, '*');
+      }
+    } catch (_) {}
+  }
+
+  // 1. Safe process.env polyfill for React/Vite libraries
+  if (typeof window.process === 'undefined') {
+    window.process = { env: { NODE_ENV: 'production' } };
+  } else if (!window.process.env) {
+    window.process.env = { NODE_ENV: 'production' };
+  }
+  if (typeof window.global === 'undefined') {
+    window.global = window;
+  }
+
+  // 2. Safe history.pushState / replaceState inside opaque srcdoc/blob origins
+  try {
+    var origPush = history.pushState.bind(history);
+    var origReplace = history.replaceState.bind(history);
+    history.pushState = function(state, title, url) {
+      try { return origPush(state, title, url); } catch (_) {
+        try { if (typeof url === 'string' && url) window.location.hash = '#' + url.replace(/^#/, ''); } catch (__) {}
+      }
+    };
+    history.replaceState = function(state, title, url) {
+      try { return origReplace(state, title, url); } catch (_) {
+        try { if (typeof url === 'string' && url) window.location.hash = '#' + url.replace(/^#/, ''); } catch (__) {}
+      }
+    };
+  } catch (_) {}
+
+  // 3. Per-game sandboxed localStorage / sessionStorage bridge
+  var BLOCKED_LS_KEYS = { '__proto__': 1, 'constructor': 1, 'prototype': 1, '__wfHydrateSilent': 1 };
+  function isSafeStorageKey(k) {
+    return typeof k === 'string' && k.length > 0 && !Object.prototype.hasOwnProperty.call(BLOCKED_LS_KEYS, k);
+  }
+  function isEphemeralHostMirrorKey(k) {
+    if (typeof k !== 'string') return true;
+    if (/wordfun[_-]?cache/i.test(k) || k === '__wfHydrateSilent') return true;
+    return k === 'wordfun_folders_v1' || k === 'wordfun_items_v4' || k === 'wordfun_settings_v4' || k === 'wordfun_library_v1';
+  }
+  function needsStorageShim(name) {
+    try {
+      var s = window[name];
+      if (!s) return true;
+      var k = '__wf_probe__';
+      s.setItem(k, '1');
+      s.removeItem(k);
+      return false;
+    } catch (_) {
+      return true;
+    }
+  }
+  function isOpaqueSandboxContext() {
+    try {
+      if (!window.location) return true;
+      if (window.location.origin === 'null' || window.location.protocol === 'about:' || window.location.protocol === 'blob:') {
+        return true;
+      }
+    } catch (_) {
+      return true;
+    }
+    return false;
+  }
+  var storageChangeListeners = [];
+  function notifyStorageChange(detail) {
+    try {
+      window.dispatchEvent(new CustomEvent('wordfun:storage-sync', { detail: detail }));
+    } catch (_) {}
+    for (var i = 0; i < storageChangeListeners.length; i++) {
+      try { storageChangeListeners[i](detail); } catch (_) {}
+    }
+  }
+  function makeMemStorage(initial, persistToHost, onHydrateRegister) {
+    var store = Object.create(null);
+    if (initial && typeof initial === 'object') {
+      Object.keys(initial).forEach(function(k) {
+        if (isSafeStorageKey(k) && typeof initial[k] === 'string') store[k] = initial[k];
+      });
+    }
+    var api = {
+      get length() { return Object.keys(store).length; },
+      key: function(i) { var keys = Object.keys(store); return i >= 0 && i < keys.length ? keys[i] : null; },
+      getItem: function(k) {
+        var sk = String(k);
+        if (!isSafeStorageKey(sk)) return null;
+        if (persistToHost && typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function') {
+          var mirrored = window.__WORDFUN_LIB_STORAGE_GET__(sk);
+          if (mirrored !== null) return mirrored;
+        }
+        return Object.prototype.hasOwnProperty.call(store, sk) ? store[sk] : null;
+      },
+      setItem: function(k, v) {
+        var sk = String(k); var sv = String(v);
+        if (!isSafeStorageKey(sk)) return;
+        if (persistToHost && typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function' && window.__WORDFUN_LIB_STORAGE_GET__(sk) !== null) {
+          return;
+        }
+        var isUnchanged = Object.prototype.hasOwnProperty.call(store, sk) && store[sk] === sv;
+        store[sk] = sv;
+        if (persistToHost && !isUnchanged) {
+          postHost('storage_set', { key: sk, value: sv });
+          notifyStorageChange({ action: 'set', key: sk, value: sv });
+        }
+      },
+      removeItem: function(k) {
+        var sk = String(k);
+        if (!isSafeStorageKey(sk)) return;
+        var existed = Object.prototype.hasOwnProperty.call(store, sk);
+        delete store[sk];
+        if (persistToHost && existed) {
+          postHost('storage_remove', { key: sk });
+          notifyStorageChange({ action: 'remove', key: sk });
+        }
+      },
+      clear: function() {
+        var hadKeys = Object.keys(store).length > 0;
+        store = Object.create(null);
+        if (persistToHost && hadKeys) {
+          postHost('storage_clear', {});
+          notifyStorageChange({ action: 'clear' });
+        }
+      }
+    };
+    var proxy = new Proxy(api, {
+      get: function(target, prop) {
+        if (prop in target) return typeof target[prop] === 'function' ? target[prop].bind(target) : target[prop];
+        if (typeof prop === 'string' && isSafeStorageKey(prop)) {
+          if (persistToHost && typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function') {
+            var directMirror = window.__WORDFUN_LIB_STORAGE_GET__(prop);
+            if (directMirror !== null) return directMirror;
+          }
+          if (Object.prototype.hasOwnProperty.call(store, prop)) return store[prop];
+        }
+        return undefined;
+      },
+      has: function(target, prop) {
+        if (prop in target) return true;
+        return typeof prop === 'string' && isSafeStorageKey(prop) && Object.prototype.hasOwnProperty.call(store, prop);
+      },
+      set: function(target, prop, value) {
+        if (typeof prop === 'string' && !(prop in target) && isSafeStorageKey(prop)) {
+          target.setItem(prop, value);
+          return true;
+        }
+        return false;
+      },
+      deleteProperty: function(target, prop) {
+        if (typeof prop === 'string' && isSafeStorageKey(prop)) { target.removeItem(prop); return true; }
+        return false;
+      },
+      ownKeys: function() { return Object.keys(store); },
+      getOwnPropertyDescriptor: function(target, prop) {
+        if (typeof prop === 'string' && isSafeStorageKey(prop) && Object.prototype.hasOwnProperty.call(store, prop)) {
+          return { enumerable: true, configurable: true, value: store[prop] };
+        }
+        return Object.getOwnPropertyDescriptor(target, prop);
+      }
+    });
+    if (typeof onHydrateRegister === 'function') {
+      onHydrateRegister(function(nextMap, replaceAll) {
+        if (replaceAll) store = Object.create(null);
+        if (nextMap && typeof nextMap === 'object') {
+          Object.keys(nextMap).forEach(function(k) {
+            if (isSafeStorageKey(k) && typeof nextMap[k] === 'string' && !isEphemeralHostMirrorKey(k)) {
+              store[k] = nextMap[k];
+            }
+          });
+        }
+      });
+    }
+    return proxy;
+  }
+
+  var seedStorage = {};
+  var localProxyRef = null;
+  var localHydrateSilent = null;
+  var sessionProxyRef = null;
+  var lsNeedsShim = needsStorageShim('localStorage');
+  if (lsNeedsShim) {
+    try {
+      localProxyRef = makeMemStorage(seedStorage, true, function(fn) { localHydrateSilent = fn; });
+      Object.defineProperty(window, 'localStorage', { value: localProxyRef, configurable: true });
+    } catch (_) {}
+  } else {
+    try {
+      var nativeLs = window.localStorage;
+      if (seedStorage && typeof seedStorage === 'object') {
+        Object.keys(seedStorage).forEach(function(k) {
+          if (isSafeStorageKey(k) && typeof seedStorage[k] === 'string') {
+            try { nativeLs.setItem(k, seedStorage[k]); } catch (_) {}
+          }
+        });
+      }
+      var mirroredLs = new Proxy(nativeLs, {
+        get: function(target, prop) {
+          if (prop === 'getItem') {
+            return function(k) {
+              var sk = String(k);
+              if (!isSafeStorageKey(sk)) return null;
+              var mirrored = typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function'
+                ? window.__WORDFUN_LIB_STORAGE_GET__(sk)
+                : null;
+              if (mirrored !== null) return mirrored;
+              return target.getItem(sk);
+            };
+          }
+          if (prop === 'setItem') {
+            return function(k, v) {
+              var sk = String(k);
+              var sv = String(v);
+              if (!isSafeStorageKey(sk)) return;
+              if (typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function' && window.__WORDFUN_LIB_STORAGE_GET__(sk) !== null) {
+                return;
+              }
+              var res = target.setItem(sk, sv);
+              postHost('storage_set', { key: sk, value: sv });
+              notifyStorageChange({ action: 'set', key: sk, value: sv });
+              return res;
+            };
+          }
+          if (prop === 'removeItem') {
+            return function(k) {
+              var sk = String(k);
+              if (!isSafeStorageKey(sk)) return;
+              if (typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function' && window.__WORDFUN_LIB_STORAGE_GET__(sk) !== null) {
+                return;
+              }
+              var res = target.removeItem(sk);
+              postHost('storage_remove', { key: sk });
+              notifyStorageChange({ action: 'remove', key: sk });
+              return res;
+            };
+          }
+          if (prop === 'clear') {
+            return function() {
+              var res = target.clear();
+              postHost('storage_clear', {});
+              notifyStorageChange({ action: 'clear' });
+              return res;
+            };
+          }
+          if (typeof prop === 'string' && !(prop in target) && isSafeStorageKey(prop) && typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function') {
+            var direct = window.__WORDFUN_LIB_STORAGE_GET__(prop);
+            if (direct !== null) return direct;
+          }
+          var val = target[prop];
+          return typeof val === 'function' ? val.bind(target) : val;
+        },
+        set: function(target, prop, value) {
+          if (typeof prop === 'string' && !(prop in target) && isSafeStorageKey(prop)) {
+            if (typeof window.__WORDFUN_LIB_STORAGE_GET__ === 'function' && window.__WORDFUN_LIB_STORAGE_GET__(prop) !== null) {
+              return true;
+            }
+            var sv = String(value);
+            target.setItem(prop, sv);
+            postHost('storage_set', { key: prop, value: sv });
+            notifyStorageChange({ action: 'set', key: prop, value: sv });
+            return true;
+          }
+          return false;
+        },
+        deleteProperty: function(target, prop) {
+          if (typeof prop === 'string' && isSafeStorageKey(prop)) {
+            target.removeItem(prop);
+            postHost('storage_remove', { key: prop });
+            notifyStorageChange({ action: 'remove', key: prop });
+            return true;
+          }
+          return false;
+        }
+      });
+      localProxyRef = mirroredLs;
+      Object.defineProperty(window, 'localStorage', { value: mirroredLs, configurable: true });
+    } catch (_) {}
+  }
+
+  if (needsStorageShim('sessionStorage')) {
+    try {
+      sessionProxyRef = makeMemStorage({}, false);
+      Object.defineProperty(window, 'sessionStorage', { value: sessionProxyRef, configurable: true });
+    } catch (_) {}
+  }
+
+  // Prevent Storage.prototype.setItem.call(localStorage, ...) from throwing Illegal invocation on shimmed Proxy
+  try {
+    if (window.Storage && window.Storage.prototype) {
+      var sp = window.Storage.prototype;
+      var origSpGet = sp.getItem;
+      var origSpSet = sp.setItem;
+      var origSpRem = sp.removeItem;
+      var origSpClr = sp.clear;
+      var origSpKey = sp.key;
+      var isWrappedRef = function(ctx) {
+        return ctx && (ctx === localProxyRef || ctx === sessionProxyRef || ctx === window.localStorage || ctx === window.sessionStorage);
+      };
+      sp.getItem = function(k) { return isWrappedRef(this) ? this.getItem(k) : origSpGet.call(this, k); };
+      sp.setItem = function(k, v) { return isWrappedRef(this) ? this.setItem(k, v) : origSpSet.call(this, k, v); };
+      sp.removeItem = function(k) { return isWrappedRef(this) ? this.removeItem(k) : origSpRem.call(this, k); };
+      sp.clear = function() { return isWrappedRef(this) ? this.clear() : origSpClr.call(this); };
+      sp.key = function(i) { return isWrappedRef(this) ? this.key(i) : origSpKey.call(this, i); };
+    }
+  } catch (_) {}
+
+  // Safe isolated virtual document.cookie shim when sandboxed srcdoc blocks native cookies
+  (function() {
+    var cookiesBlocked = false;
+    try {
+      void document.cookie;
+    } catch (_) {
+      cookiesBlocked = true;
+    }
+    if (!cookiesBlocked) return;
+    var COOKIE_STORE_KEY = '__wf_cookies_v1__';
+    function readCookieMap() {
+      try {
+        var raw = window.localStorage.getItem(COOKIE_STORE_KEY);
+        var parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) {
+        return {};
+      }
+    }
+    function writeCookieMap(map) {
+      try {
+        window.localStorage.setItem(COOKIE_STORE_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+    try {
+      Object.defineProperty(document, 'cookie', {
+        configurable: true,
+        get: function() {
+          var map = readCookieMap();
+          return Object.keys(map).map(function(k) { return k + '=' + map[k]; }).join('; ');
+        },
+        set: function(cookieStr) {
+          var s = String(cookieStr || '');
+          var first = s.split(';')[0];
+          var eq = first.indexOf('=');
+          if (eq <= 0) return;
+          var name = first.slice(0, eq).trim();
+          var val = first.slice(eq + 1).trim();
+          if (!isSafeStorageKey(name)) return;
+          var map = readCookieMap();
+          if (/max-ages*=s*0/i.test(s)) {
+            delete map[name];
+          } else {
+            map[name] = val;
+          }
+          writeCookieMap(map);
+        }
+      });
+    } catch (_) {}
+  })();
+
+  // 3B. Persistent IndexedDB sandbox shim backed by localStorage (synced to host & GitHub)
+  // Always installs in opaque srcdoc origins (where native indexedDB.open fails asynchronously)
+  // or whenever native indexedDB is blocked/unavailable.
+  (function() {
+    var needsIdbShim = lsNeedsShim || isOpaqueSandboxContext();
+    if (!needsIdbShim) {
+      try {
+        var idb = window.indexedDB;
+        if (!idb || typeof idb.open !== 'function') {
+          needsIdbShim = true;
+        }
+      } catch (_) {
+        needsIdbShim = true;
+      }
+    }
+    if (!needsIdbShim) return;
+
+    var IDB_PREFIX = '__wf_idb_v1__::';
+    function asyncTick(fn) { setTimeout(fn, 0); }
+    function loadDbState(dbName) {
+      try {
+        var raw = window.localStorage.getItem(IDB_PREFIX + dbName);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && parsed.stores) return parsed;
+        }
+      } catch (_) {}
+      return { version: 1, stores: {} };
+    }
+    function saveDbState(dbName, state) {
+      try {
+        window.localStorage.setItem(IDB_PREFIX + dbName, JSON.stringify(state));
+      } catch (_) {}
+    }
+    function attachEvents(target) {
+      var listeners = Object.create(null);
+      target.addEventListener = function(type, fn) {
+        if (typeof fn !== 'function') return;
+        if (!listeners[type]) listeners[type] = [];
+        listeners[type].push(fn);
+      };
+      target.removeEventListener = function(type, fn) {
+        if (!listeners[type]) return;
+        listeners[type] = listeners[type].filter(function(f) { return f !== fn; });
+      };
+      target._emit = function(type, ev) {
+        var prop = target['on' + type];
+        if (typeof prop === 'function') {
+          try { prop.call(target, ev); } catch (_) {}
+        }
+        var list = listeners[type];
+        if (Array.isArray(list)) {
+          for (var i = 0; i < list.length; i++) {
+            try { list[i].call(target, ev); } catch (_) {}
+          }
+        }
+      };
+      return target;
+    }
+    function makeNameList(namesFn) {
+      return {
+        get length() { return namesFn().length; },
+        contains: function(name) { return namesFn().indexOf(name) !== -1; },
+        item: function(idx) { var arr = namesFn(); return idx >= 0 && idx < arr.length ? arr[idx] : null; }
+      };
+    }
+    function makeReq(executor) {
+      var req = attachEvents({ result: undefined, error: null, readyState: 'pending', onsuccess: null, onerror: null, onupgradeneeded: null });
+      asyncTick(function() { executor(req); });
+      return req;
+    }
+    function matchesQuery(key, query) {
+      if (query === undefined || query === null) return true;
+      if (typeof query === 'object' && query.__isWfKeyRange) {
+        if (typeof query.includes === 'function') return query.includes(key);
+      }
+      return String(key) === String(query);
+    }
+    function makeStoreApi(dbName, state, storeName, tx) {
+      function getStore() {
+        if (!state.stores[storeName]) {
+          state.stores[storeName] = { keyPath: null, autoIncrement: false, nextId: 1, indexes: {}, rows: {} };
+        }
+        if (!state.stores[storeName].indexes) state.stores[storeName].indexes = {};
+        return state.stores[storeName];
+      }
+      function commitOp(fn) {
+        return makeReq(function(req) {
+          try {
+            var res = fn(getStore());
+            saveDbState(dbName, state);
+            req.result = res;
+            req.readyState = 'done';
+            req._emit('success', { target: req });
+          } catch (err) {
+            req.error = err;
+            req.readyState = 'done';
+            req._emit('error', { target: req });
+          }
+          tx._finishOp();
+        });
+      }
+      function readOp(fn) {
+        return makeReq(function(req) {
+          try {
+            var res = fn(getStore());
+            req.result = res;
+            req.readyState = 'done';
+            req._emit('success', { target: req });
+          } catch (err) {
+            req.error = err;
+            req.readyState = 'done';
+            req._emit('error', { target: req });
+          }
+          tx._finishOp();
+        });
+      }
+      function resolveKey(storeObj, val, explicitKey) {
+        if (explicitKey !== undefined) return String(explicitKey);
+        if (storeObj.keyPath && val && typeof val === 'object' && val[storeObj.keyPath] !== undefined) {
+          return String(val[storeObj.keyPath]);
+        }
+        if (storeObj.autoIncrement) {
+          var id = storeObj.nextId++;
+          if (storeObj.keyPath && val && typeof val === 'object') val[storeObj.keyPath] = id;
+          return String(id);
+        }
+        return String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+      function makeCursorReq(entriesFn, keysOnly) {
+        var req = attachEvents({ result: null, error: null, readyState: 'pending', onsuccess: null, onerror: null });
+        var idx = 0;
+        var entries = null;
+        function step() {
+          if (entries === null) {
+            try { entries = entriesFn(); } catch (err) {
+              req.error = err; req.readyState = 'done'; req._emit('error', { target: req }); tx._finishOp(); return;
+            }
+          }
+          if (idx >= entries.length) {
+            req.result = null; req.readyState = 'done'; req._emit('success', { target: req }); tx._finishOp(); return;
+          }
+          var curEntry = entries[idx++];
+          req.result = {
+            key: curEntry.key,
+            primaryKey: curEntry.primaryKey,
+            value: keysOnly ? undefined : curEntry.value,
+            continue: function() { asyncTick(step); },
+            advance: function(cnt) { idx += Math.max(0, (Number(cnt) || 1) - 1); asyncTick(step); },
+            update: function(nextVal) {
+              return commitOp(function(s) { s.rows[String(curEntry.primaryKey)] = nextVal; return curEntry.primaryKey; });
+            },
+            delete: function() {
+              return commitOp(function(s) { delete s.rows[String(curEntry.primaryKey)]; return undefined; });
+            }
+          };
+          req.readyState = 'done';
+          req._emit('success', { target: req });
+        }
+        asyncTick(step);
+        return req;
+      }
+      return {
+        name: storeName,
+        get keyPath() { return getStore().keyPath; },
+        get autoIncrement() { return Boolean(getStore().autoIncrement); },
+        indexNames: makeNameList(function() { return Object.keys(getStore().indexes || {}); }),
+        createIndex: function(indexName, keyPath, opts) {
+          var s = getStore();
+          s.indexes[String(indexName)] = { keyPath: String(keyPath || indexName), unique: Boolean(opts && opts.unique) };
+          saveDbState(dbName, state);
+          return this.index(String(indexName));
+        },
+        deleteIndex: function(indexName) {
+          var s = getStore();
+          delete s.indexes[String(indexName)];
+          saveDbState(dbName, state);
+        },
+        index: function(indexName) {
+          var s = getStore();
+          var meta = s.indexes[String(indexName)] || { keyPath: String(indexName) };
+          function getIndexEntries(query) {
+            return Object.keys(s.rows).map(function(pk) {
+              var row = s.rows[pk];
+              var idxKey = row && typeof row === 'object' ? row[meta.keyPath] : undefined;
+              return { key: idxKey, primaryKey: pk, value: row };
+            }).filter(function(e) { return e.key !== undefined && matchesQuery(e.key, query); });
+          }
+          return {
+            name: String(indexName),
+            keyPath: meta.keyPath,
+            get: function(q) { return readOp(function() { var list = getIndexEntries(q); return list.length ? list[0].value : undefined; }); },
+            getKey: function(q) { return readOp(function() { var list = getIndexEntries(q); return list.length ? list[0].primaryKey : undefined; }); },
+            getAll: function(q) { return readOp(function() { return getIndexEntries(q).map(function(e) { return e.value; }); }); },
+            getAllKeys: function(q) { return readOp(function() { return getIndexEntries(q).map(function(e) { return e.primaryKey; }); }); },
+            count: function(q) { return readOp(function() { return getIndexEntries(q).length; }); },
+            openCursor: function(q) { return makeCursorReq(function() { return getIndexEntries(q); }, false); },
+            openKeyCursor: function(q) { return makeCursorReq(function() { return getIndexEntries(q); }, true); }
+          };
+        },
+        get: function(key) { return readOp(function(s) { var sk = String(key); return Object.prototype.hasOwnProperty.call(s.rows, sk) ? s.rows[sk] : undefined; }); },
+        getKey: function(key) { return readOp(function(s) { var sk = String(key); return Object.prototype.hasOwnProperty.call(s.rows, sk) ? sk : undefined; }); },
+        getAll: function(q) { return readOp(function(s) { return Object.keys(s.rows).filter(function(k) { return matchesQuery(k, q); }).map(function(k) { return s.rows[k]; }); }); },
+        getAllKeys: function(q) { return readOp(function(s) { return Object.keys(s.rows).filter(function(k) { return matchesQuery(k, q); }); }); },
+        count: function(q) { return readOp(function(s) { return Object.keys(s.rows).filter(function(k) { return matchesQuery(k, q); }).length; }); },
+        openCursor: function(q) {
+          return makeCursorReq(function() {
+            var s = getStore();
+            return Object.keys(s.rows).filter(function(k) { return matchesQuery(k, q); }).map(function(k) {
+              return { key: k, primaryKey: k, value: s.rows[k] };
+            });
+          }, false);
+        },
+        openKeyCursor: function(q) {
+          return makeCursorReq(function() {
+            var s = getStore();
+            return Object.keys(s.rows).filter(function(k) { return matchesQuery(k, q); }).map(function(k) {
+              return { key: k, primaryKey: k, value: undefined };
+            });
+          }, true);
+        },
+        put: function(val, key) { return commitOp(function(s) { var k = resolveKey(s, val, key); s.rows[k] = val; return k; }); },
+        add: function(val, key) { return commitOp(function(s) { var k = resolveKey(s, val, key); s.rows[k] = val; return k; }); },
+        delete: function(key) { return commitOp(function(s) { delete s.rows[String(key)]; return undefined; }); },
+        clear: function() { return commitOp(function(s) { s.rows = {}; return undefined; }); }
+      };
+    }
+    var fakeIdb = {
+      open: function(dbName, version) {
+        var state = loadDbState(String(dbName));
+        var req = attachEvents({ result: null, error: null, readyState: 'pending', transaction: null, onsuccess: null, onerror: null, onupgradeneeded: null });
+        var upgradeTx = { _finishOp: function() {} };
+        var dbObj = {
+          name: String(dbName),
+          version: Number(version) || state.version || 1,
+          objectStoreNames: makeNameList(function() { return Object.keys(state.stores); }),
+          createObjectStore: function(storeName, opts) {
+            if (!state.stores[storeName]) {
+              state.stores[storeName] = {
+                keyPath: opts && opts.keyPath ? String(opts.keyPath) : null,
+                autoIncrement: Boolean(opts && opts.autoIncrement),
+                nextId: 1,
+                indexes: {},
+                rows: {}
+              };
+              saveDbState(String(dbName), state);
+            }
+            return makeStoreApi(String(dbName), state, String(storeName), upgradeTx);
+          },
+          deleteObjectStore: function(storeName) {
+            delete state.stores[String(storeName)];
+            saveDbState(String(dbName), state);
+          },
+          transaction: function() {
+            var pending = 0;
+            var tx = attachEvents({
+              oncomplete: null,
+              onerror: null,
+              onabort: null,
+              abort: function() { tx._emit('abort', { target: tx }); },
+              _finishOp: function() {
+                pending--;
+                if (pending <= 0) {
+                  asyncTick(function() { tx._emit('complete', { target: tx }); });
+                }
+              },
+              objectStore: function(storeName) {
+                pending++;
+                return makeStoreApi(String(dbName), state, String(storeName), tx);
+              }
+            });
+            asyncTick(function() {
+              if (pending === 0) tx._emit('complete', { target: tx });
+            });
+            return tx;
+          },
+          close: function() {}
+        };
+        asyncTick(function() {
+          req.result = dbObj;
+          if ((Number(version) || 1) > (state.version || 0) || Object.keys(state.stores).length === 0) {
+            state.version = Number(version) || 1;
+            req.transaction = upgradeTx;
+            req._emit('upgradeneeded', { target: req, oldVersion: 0, newVersion: state.version });
+            req.transaction = null;
+            saveDbState(String(dbName), state);
+          }
+          req.readyState = 'done';
+          req._emit('success', { target: req });
+        });
+        return req;
+      },
+      deleteDatabase: function(dbName) {
+        return makeReq(function(req) {
+          try { window.localStorage.removeItem(IDB_PREFIX + String(dbName)); } catch (_) {}
+          req.readyState = 'done';
+          req._emit('success', { target: req });
+        });
+      }
+    };
+    try { Object.defineProperty(window, 'indexedDB', { value: fakeIdb, configurable: true }); } catch (_) {}
+    if (typeof window.IDBKeyRange === 'undefined') {
+      window.IDBKeyRange = {
+        only: function(v) { return { __isWfKeyRange: true, lower: v, upper: v, includes: function(k) { return String(k) === String(v); } }; },
+        lowerBound: function(l, open) { return { __isWfKeyRange: true, lower: l, lowerOpen: Boolean(open), includes: function(k) { return open ? k > l : k >= l; } }; },
+        upperBound: function(u, open) { return { __isWfKeyRange: true, upper: u, upperOpen: Boolean(open), includes: function(k) { return open ? k < u : k <= u; } }; },
+        bound: function(l, u, lo, uo) { return { __isWfKeyRange: true, lower: l, upper: u, includes: function(k) { return (lo ? k > l : k >= l) && (uo ? k < u : k <= u); } }; }
+      };
+    }
+  })();
+
+  function snapshotGameStorage() {
+    var out = {};
+    try {
+      var ls = window.localStorage;
+      if (ls && typeof ls.length === 'number') {
+        for (var i = 0; i < ls.length; i++) {
+          var k = ls.key(i);
+          if (!isSafeStorageKey(k) || isEphemeralHostMirrorKey(k)) continue;
+          var v = ls.getItem(k);
+          if (typeof v === 'string') out[k] = v;
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function hydrateStorageFromHost(nextMap, replaceAll) {
+    if (!nextMap || typeof nextMap !== 'object') return;
+    try {
+      if (typeof localHydrateSilent === 'function') {
+        localHydrateSilent(nextMap, Boolean(replaceAll));
+      } else {
+        var nativeLs = window.localStorage;
+        if (replaceAll) nativeLs.clear();
+        Object.keys(nextMap).forEach(function(k) {
+          if (isSafeStorageKey(k) && typeof nextMap[k] === 'string' && !isEphemeralHostMirrorKey(k)) {
+            try { nativeLs.setItem(k, nextMap[k]); } catch (_) {}
+          }
+        });
+      }
+      lastSyncedSnap = snapshotGameStorage();
+      notifyStorageChange({ action: 'hydrate', storage: nextMap });
+    } catch (_) {}
+  }
+
+  // Watchdog: compare live storage periodically & on lifecycle hooks so even bypassed writes sync cleanly
+  var lastSyncedSnap = snapshotGameStorage();
+  function diffAndFlushIfChanged(force) {
+    var snap = snapshotGameStorage();
+    var prevKeys = Object.keys(lastSyncedSnap);
+    var nextKeys = Object.keys(snap);
+    var changed = force || prevKeys.length !== nextKeys.length;
+    if (!changed) {
+      for (var i = 0; i < nextKeys.length; i++) {
+        var nk = nextKeys[i];
+        if (!Object.prototype.hasOwnProperty.call(lastSyncedSnap, nk) || lastSyncedSnap[nk] !== snap[nk]) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (!changed) {
+      for (var j = 0; j < prevKeys.length; j++) {
+        if (!Object.prototype.hasOwnProperty.call(snap, prevKeys[j])) {
+          changed = true;
+          break;
+        }
+      }
+    }
+    if (changed) {
+      lastSyncedSnap = snap;
+      postHost('storage_flush', { storage: snap, replaceMissing: true });
+    }
+  }
+  window.__WORDFUN_STORAGE_SNAPSHOT__ = snapshotGameStorage;
+  window.__WORDFUN_STORAGE_HYDRATE__ = hydrateStorageFromHost;
+  window.__WORDFUN_STORAGE_FLUSH__ = function() { diffAndFlushIfChanged(true); };
+  window.__WORDFUN_STORAGE_SUBSCRIBE__ = function(cb) {
+    if (typeof cb !== 'function') return function() {};
+    storageChangeListeners.push(cb);
+    return function() {
+      var idx = storageChangeListeners.indexOf(cb);
+      if (idx !== -1) storageChangeListeners.splice(idx, 1);
+    };
+  };
+
+  setInterval(function() { diffAndFlushIfChanged(false); }, 2000);
+  window.addEventListener('blur', function() { diffAndFlushIfChanged(false); });
+  window.addEventListener('pagehide', function() { diffAndFlushIfChanged(true); });
+  window.addEventListener('beforeunload', function() { diffAndFlushIfChanged(true); });
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden') diffAndFlushIfChanged(true);
+  });
+
+  window.addEventListener('message', function(ev) {
+    if (ev.source !== window.parent) return;
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object' || msg.source !== 'WORDFUN_HOST') return;
+    if (msg.kind === 'storage_snapshot_request') {
+      var snapNow = snapshotGameStorage();
+      lastSyncedSnap = snapNow;
+      postHost('storage_snapshot', {
+        requestId: msg.payload && msg.payload.requestId,
+        storage: snapNow,
+        replaceMissing: true
+      });
+    } else if (msg.kind === 'storage_hydrate' && msg.payload && msg.payload.storage) {
+      hydrateStorageFromHost(msg.payload.storage, Boolean(msg.payload.replaceAll));
+    }
+  });
+
+  // 4. Runtime error telemetry for diagnostics bar
+  window.addEventListener('error', function(e) {
+    var msg = e && (e.message || (e.error && e.error.message)) || 'Runtime error';
+    if (e && e.target && e.target !== window && (e.target.src || e.target.href)) {
+      msg = 'Failed to load resource: ' + (e.target.src || e.target.href);
+    }
+    postHost('error', { message: String(msg).slice(0, 500) });
+  }, true);
+  window.addEventListener('unhandledrejection', function(e) {
+    var reason = e && e.reason;
+    var msg = reason && reason.message ? reason.message : String(reason || 'Unhandled promise rejection');
+    postHost('error', { message: String(msg).slice(0, 500) });
+  });
+
+  // 5. Virtual File System (VFS) for offline public/ and sibling assets
+  var rawVfs = {};
+  var vfsKeys = Object.keys(rawVfs);
+  if (vfsKeys.length > 0) {
+    var vfsLower = Object.create(null);
+    var blobCache = Object.create(null);
+    vfsKeys.forEach(function(k) {
+      var norm = k.replace(/^\.?\/+/, '');
+      vfsLower[norm.toLowerCase()] = norm;
+      rawVfs[norm] = rawVfs[k];
+    });
+    function normalizeLookup(url) {
+      if (typeof url !== 'string') return null;
+      var s = url.trim();
+      if (!s || s.startsWith('data:') || s.startsWith('blob:') || s.startsWith('javascript:') || s.startsWith('#')) return null;
+      if (/^https?:\/\//i.test(s) || s.startsWith('//')) {
+        try {
+          if (window.location && window.location.origin && window.location.origin !== 'null' && s.startsWith(window.location.origin + '/')) {
+            s = s.slice(window.location.origin.length);
+          } else {
+            return null;
+          }
+        } catch (_) { return null; }
+      }
+      var stripped = s.split('?')[0].split('#')[0];
+      try { stripped = decodeURIComponent(stripped); } catch (_) {}
+      var parts = stripped.replace(/^\/+/, '').split('/');
+      var stack = [];
+      for (var i = 0; i < parts.length; i++) {
+        var seg = parts[i];
+        if (!seg || seg === '.') continue;
+        if (seg === '..') { stack.pop(); } else { stack.push(seg); }
+      }
+      var key = stack.join('/');
+      if (Object.prototype.hasOwnProperty.call(rawVfs, key)) return key;
+      var low = vfsLower[key.toLowerCase()];
+      return low || null;
+    }
+    function b64ToBytes(b64) {
+      var bin = atob(b64);
+      var len = bin.length;
+      var bytes = new Uint8Array(len);
+      for (var i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+    function getVfsBlobUrl(url) {
+      var key = normalizeLookup(url);
+      if (!key) return null;
+      if (blobCache[key]) return blobCache[key];
+      var entry = rawVfs[key];
+      var blob = new Blob([b64ToBytes(entry.b64)], { type: entry.mime || 'application/octet-stream' });
+      var bUrl = URL.createObjectURL(blob);
+      blobCache[key] = bUrl;
+      return bUrl;
+    }
+    window.__WORDFUN_VFS_RESOLVE__ = getVfsBlobUrl;
+
+    // Patch fetch()
+    if (typeof window.fetch === 'function') {
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function(input, init) {
+        var reqUrl = typeof input === 'string' ? input : (input && typeof input.url === 'string' ? input.url : '');
+        var key = normalizeLookup(reqUrl);
+        if (key) {
+          var entry = rawVfs[key];
+          var bytes = b64ToBytes(entry.b64);
+          return Promise.resolve(new Response(bytes, {
+            status: 200,
+            statusText: 'OK',
+            headers: { 'Content-Type': entry.mime || 'application/octet-stream' }
+          }));
+        }
+        return origFetch(input, init);
+      };
+    }
+
+    // Patch WebAssembly.instantiateStreaming to support synthetic Response objects
+    if (typeof WebAssembly !== 'undefined' && typeof WebAssembly.instantiateStreaming === 'function') {
+      var origWasmStream = WebAssembly.instantiateStreaming.bind(WebAssembly);
+      WebAssembly.instantiateStreaming = function(source, importObject) {
+        return origWasmStream(source, importObject).catch(function() {
+          return Promise.resolve(source)
+            .then(function(res) { return res.arrayBuffer(); })
+            .then(function(buf) { return WebAssembly.instantiate(buf, importObject); });
+        });
+      };
+    }
+
+    // Patch XMLHttpRequest.open()
+    if (typeof XMLHttpRequest !== 'undefined') {
+      var origXhrOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function(method, url) {
+        var resolved = getVfsBlobUrl(typeof url === 'string' ? url : String(url || ''));
+        var args = Array.prototype.slice.call(arguments);
+        if (resolved) args[1] = resolved;
+        return origXhrOpen.apply(this, args);
+      };
+    }
+
+    // Patch src property setters on Image, Audio, Media, Source, Script
+    function patchSrcProto(Proto, prop) {
+      if (!Proto) return;
+      var desc = Object.getOwnPropertyDescriptor(Proto, prop);
+      if (!desc || !desc.set || !desc.configurable) return;
+      Object.defineProperty(Proto, prop, {
+        get: desc.get,
+        set: function(val) {
+          var mapped = typeof val === 'string' ? getVfsBlobUrl(val) : null;
+          return desc.set.call(this, mapped || val);
+        },
+        configurable: true,
+        enumerable: desc.enumerable
+      });
+    }
+    patchSrcProto(window.HTMLImageElement && HTMLImageElement.prototype, 'src');
+    patchSrcProto(window.HTMLMediaElement && HTMLMediaElement.prototype, 'src');
+    patchSrcProto(window.HTMLSourceElement && HTMLSourceElement.prototype, 'src');
+    patchSrcProto(window.HTMLScriptElement && HTMLScriptElement.prototype, 'src');
+    patchSrcProto(window.HTMLLinkElement && HTMLLinkElement.prototype, 'href');
+
+    if (typeof window.Audio === 'function') {
+      var OrigAudio = window.Audio;
+      window.Audio = function(src) {
+        var mapped = typeof src === 'string' ? getVfsBlobUrl(src) : null;
+        return new OrigAudio(mapped || src);
+      };
+      window.Audio.prototype = OrigAudio.prototype;
+    }
+
+    if (window.Element && Element.prototype.setAttribute) {
+      var origSetAttr = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function(name, value) {
+        var lower = typeof name === 'string' ? name.toLowerCase() : '';
+        if ((lower === 'src' || lower === 'href' || lower === 'poster') && typeof value === 'string') {
+          var mapped = getVfsBlobUrl(value);
+          if (mapped) return origSetAttr.call(this, name, mapped);
+        }
+        return origSetAttr.call(this, name, value);
+      };
+    }
+  }
+
+  // 6. Global Central Folder Library SDK & Live Sync
+
+  // Global Central Folder Library Bridge (window.WordFunLibrary)
+  var HOST_TAG = 'WORDFUN_HOST';
+  var LIB_BRIDGE_TAG = 'WORDFUN_CUSTOM_GAME';
+  function postLibHost(kind, payload) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ source: LIB_BRIDGE_TAG, kind: kind, payload: payload }, '*');
+      }
+    } catch (_) {}
+  }
+
+  function makeEmptyLib() {
+    return {
+      version: 1,
+      mode: 'merge',
+      overrideActive: false,
+      overrideMode: 'merge',
+      updatedAt: '',
+      selectedFolderId: '',
+      activeFolderId: '',
+      activeFolder: null,
+      activeCategory: null,
+      folders: [],
+      categories: [],
+      items: [],
+      activeItems: [],
+      allItems: [],
+      itemsByFolder: {},
+      wordsByFolder: {},
+      sentencesByFolder: {},
+      words: [],
+      sentences: [],
+      allWords: [],
+      allSentences: [],
+      wordTexts: [],
+      sentenceTexts: [],
+      activeTexts: [],
+      allWordTexts: [],
+      allSentenceTexts: [],
+      allTexts: []
+    };
+  }
+
+  var seedLibrary = null;
+  var currentLib = (seedLibrary && typeof seedLibrary === 'object') ? seedLibrary : makeEmptyLib();
+  var libListeners = [];
+  var playItemListeners = [];
+  var libReadyDispatched = false;
+  var notifiedSubscriber = false;
+  var notifiedAccessed = false;
+
+  function markLiveSubscriber() {
+    markLibraryAccessed();
+    if (!notifiedSubscriber) {
+      notifiedSubscriber = true;
+      postLibHost('library_subscribed', {});
+    }
+  }
+
+  function markLibraryAccessed() {
+    if (!notifiedAccessed) {
+      notifiedAccessed = true;
+      postLibHost('library_accessed', {});
+    }
+  }
+
+  var MIRROR_KEYS = {
+    wordfun_folders_v1: true,
+    wordfun_categories_v1: true,
+    wordfun_items_v4: true,
+    wordfun_active_folder_id: true,
+    wordfun_active_folder_name: true,
+    wordfun_active_items: true,
+    wordfun_words: true,
+    wordfun_sentences: true,
+    wordfun_texts: true,
+    wordfun_all_texts: true,
+    wordfun_settings_v4: true,
+    wordfun_library_v1: true
+  };
+
+  function getAllItemsList() {
+    if (!currentLib) return [];
+    if (Array.isArray(currentLib.allItems)) return currentLib.allItems.slice();
+    if (Array.isArray(currentLib.categories) && currentLib.categories.length > 0) {
+      var fromCats = [];
+      for (var c = 0; c < currentLib.categories.length; c++) {
+        var catItems = currentLib.categories[c] && currentLib.categories[c].items;
+        if (Array.isArray(catItems)) {
+          for (var j = 0; j < catItems.length; j++) fromCats.push(catItems[j]);
+        }
+      }
+      return fromCats;
+    }
+    if (currentLib.itemsByFolder && typeof currentLib.itemsByFolder === 'object') {
+      var fromMap = [];
+      var fKeys = Object.keys(currentLib.itemsByFolder);
+      for (var k = 0; k < fKeys.length; k++) {
+        var fList = currentLib.itemsByFolder[fKeys[k]];
+        if (Array.isArray(fList)) {
+          for (var m = 0; m < fList.length; m++) fromMap.push(fList[m]);
+        }
+      }
+      return fromMap;
+    }
+    if (Array.isArray(currentLib.items)) return currentLib.items.slice();
+    if (Array.isArray(currentLib.activeItems)) return currentLib.activeItems.slice();
+    return [];
+  }
+
+  function getActiveItemsList() {
+    if (!currentLib) return [];
+    if (Array.isArray(currentLib.activeItems)) return currentLib.activeItems.slice();
+    var sel = currentLib.selectedFolderId || currentLib.activeFolderId || '';
+    if (sel && currentLib.itemsByFolder && Object.prototype.hasOwnProperty.call(currentLib.itemsByFolder, sel)) {
+      var mapped = currentLib.itemsByFolder[sel];
+      return Array.isArray(mapped) ? mapped.slice() : [];
+    }
+    if (!sel) return [];
+    return getAllItemsList().filter(function(it) { return it && it.folderId === sel; });
+  }
+
+  function getCategoriesList() {
+    if (currentLib && Array.isArray(currentLib.categories)) {
+      return currentLib.categories.slice();
+    }
+    var folders = (currentLib && Array.isArray(currentLib.folders)) ? currentLib.folders : [];
+    var all = getAllItemsList();
+    var sel = (currentLib && (currentLib.selectedFolderId || currentLib.activeFolderId)) || '';
+    return folders.map(function(f) {
+      var list = (currentLib && currentLib.itemsByFolder && Object.prototype.hasOwnProperty.call(currentLib.itemsByFolder, f.id) && Array.isArray(currentLib.itemsByFolder[f.id]))
+        ? currentLib.itemsByFolder[f.id].slice()
+        : all.filter(function(it) { return it && it.folderId === f.id; });
+      var words = list.filter(function(it) { return it.mode === 'spelling'; });
+      var sentences = list.filter(function(it) { return it.mode === 'sentence'; });
+      return {
+        id: f.id,
+        folderId: f.id,
+        name: f.name,
+        description: f.description || '',
+        source: 'global_library',
+        isActive: f.id === sel,
+        items: list,
+        words: words,
+        sentences: sentences,
+        wordTexts: words.map(function(w) { return w.text; }),
+        sentenceTexts: sentences.map(function(s) { return s.text; }),
+        allTexts: list.map(function(it) { return it.text; }),
+        itemCount: list.length,
+        wordCount: words.length,
+        sentenceCount: sentences.length
+      };
+    });
+  }
+
+  function getMirroredStorageValue(key) {
+    if (!currentLib || !MIRROR_KEYS[key]) return null;
+    markLibraryAccessed();
+    try {
+      var all = getAllItemsList();
+      var active = getActiveItemsList();
+      if (key === 'wordfun_folders_v1') return JSON.stringify(currentLib.folders || []);
+      if (key === 'wordfun_categories_v1') return JSON.stringify(getCategoriesList());
+      if (key === 'wordfun_items_v4') return JSON.stringify(all);
+      if (key === 'wordfun_active_folder_id') return String(currentLib.selectedFolderId || '');
+      if (key === 'wordfun_active_folder_name') return String((currentLib.activeFolder && currentLib.activeFolder.name) || '');
+      if (key === 'wordfun_active_items') return JSON.stringify(active);
+      if (key === 'wordfun_words') return JSON.stringify(currentLib.wordTexts || []);
+      if (key === 'wordfun_sentences') return JSON.stringify(currentLib.sentenceTexts || []);
+      if (key === 'wordfun_texts') return JSON.stringify(currentLib.activeTexts || active.map(function(it) { return it.text; }));
+      if (key === 'wordfun_all_texts') return JSON.stringify(currentLib.allTexts || all.map(function(it) { return it.text; }));
+      if (key === 'wordfun_settings_v4') return JSON.stringify({ selectedFolderId: currentLib.selectedFolderId || '', globalFolderOverride: false, globalFolderMerge: true });
+      if (key === 'wordfun_library_v1') return JSON.stringify(currentLib);
+    } catch (_) {}
+    return null;
+  }
+  window.__WORDFUN_LIB_STORAGE_GET__ = getMirroredStorageValue;
+
+  // Resolve items by optional scope: omitted/'active' => active folder, 'all'/'*' => all folders,
+  // or a specific folderId / folderName (never falling back to fuzzy folderName when folderId is known).
+  function resolveScopedItems(scope) {
+    if (scope === 'all' || scope === '*') {
+      return getAllItemsList();
+    }
+    if (typeof scope === 'string' && scope.trim() && scope !== 'active') {
+      var target = scope.trim();
+      if (
+        currentLib &&
+        currentLib.itemsByFolder &&
+        Object.prototype.hasOwnProperty.call(currentLib.itemsByFolder, target)
+      ) {
+        var directList = currentLib.itemsByFolder[target];
+        return Array.isArray(directList) ? directList.slice() : [];
+      }
+      var all = getAllItemsList();
+      var folders = (currentLib && Array.isArray(currentLib.folders)) ? currentLib.folders : [];
+      var matchesKnownId = folders.some(function(f) { return f && f.id === target; });
+      var byId = all.filter(function(it) { return it && it.folderId === target; });
+      if (matchesKnownId || byId.length > 0) return byId;
+      var targetLower = target.toLowerCase();
+      return all.filter(function(it) {
+        return it && typeof it.folderName === 'string' && it.folderName.toLowerCase() === targetLower;
+      });
+    }
+    return getActiveItemsList();
+  }
+
+  function filterByMode(list, mode) {
+    if (mode === 'spelling' || mode === 'words' || mode === 'word') {
+      return list.filter(function(it) { return it && it.mode === 'spelling'; });
+    }
+    if (mode === 'sentence' || mode === 'sentences') {
+      return list.filter(function(it) { return it && it.mode === 'sentence'; });
+    }
+    return list;
+  }
+
+  function extractEntryKey(entry, customKeyFn) {
+    if (typeof customKeyFn === 'function') {
+      try { return String(customKeyFn(entry) || '').trim().toLowerCase(); } catch (_) {}
+    }
+    if (typeof entry === 'string') return entry.trim().toLowerCase();
+    if (entry && typeof entry === 'object') {
+      var candidate = entry.text || entry.word || entry.sentence || entry.label || entry.name || entry.title || entry.value || entry.id;
+      if (typeof candidate === 'string') return candidate.trim().toLowerCase();
+    }
+    return '';
+  }
+
+  function cloneShallow(obj) {
+    var out = {};
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) out[keys[i]] = obj[keys[i]];
+    return out;
+  }
+
+  function toMergedGlobalObject(it) {
+    var folderLabel = it.folderName || it.category || 'Library';
+    var copy = cloneShallow(it);
+    copy.folderName = folderLabel;
+    copy.itemCategory = it.category || '';
+    copy.category = folderLabel;
+    copy.source = 'global_library';
+    return copy;
+  }
+
+  function mergeItemsHelper(defaultItems, options) {
+    markLibraryAccessed();
+    var opts = (options && typeof options === 'object') ? options : {};
+    var baseList = Array.isArray(defaultItems) ? defaultItems : [];
+    var scope = opts.scope || 'all';
+    var globalRaw = filterByMode(resolveScopedItems(scope), opts.mode || 'all');
+    var expectsStrings = opts.format === 'texts' || (opts.format !== 'items' && baseList.length > 0 && typeof baseList[0] === 'string');
+    var mappedGlobal = globalRaw.map(function(it) {
+      if (typeof opts.mapItem === 'function') {
+        var folderObj = (currentLib.folders || []).find(function(f) { return f.id === it.folderId; }) || null;
+        return opts.mapItem(it, folderObj);
+      }
+      return expectsStrings ? it.text : toMergedGlobalObject(it);
+    }).filter(function(v) { return v !== null && v !== undefined; });
+
+    var mappedDefaults = baseList.map(function(entry) {
+      if (entry && typeof entry === 'object' && !Array.isArray(entry) && !entry.source) {
+        var cloned = cloneShallow(entry);
+        cloned.source = 'game_default';
+        return cloned;
+      }
+      return entry;
+    });
+
+    var ordered = opts.globalFirst ? mappedGlobal.concat(mappedDefaults) : mappedDefaults.concat(mappedGlobal);
+    var out = [];
+    var seen = Object.create(null);
+    for (var i = 0; i < ordered.length; i++) {
+      var item = ordered[i];
+      var key = extractEntryKey(item, opts.getKey);
+      if (key) {
+        if (seen[key]) continue;
+        seen[key] = true;
+      }
+      out.push(item);
+    }
+    return out;
+  }
+
+  function mergeTextsHelper(defaultTexts, options) {
+    var opts = (options && typeof options === 'object') ? cloneShallow(options) : {};
+    opts.format = 'texts';
+    var base = Array.isArray(defaultTexts)
+      ? defaultTexts.filter(function(s) { return typeof s === 'string' && s.trim(); })
+      : [];
+    return mergeItemsHelper(base, opts);
+  }
+
+  function detectCategoryItemsKey(sample) {
+    if (!sample || typeof sample !== 'object') return 'items';
+    var candidates = ['items', 'words', 'sentences', 'entries', 'cards', 'list', 'data'];
+    for (var i = 0; i < candidates.length; i++) {
+      if (Array.isArray(sample[candidates[i]])) return candidates[i];
+    }
+    return 'items';
+  }
+
+  function getScopedCategories(opts) {
+    var cats = getCategoriesList();
+    if (opts.scope === 'active') {
+      cats = cats.filter(function(c) { return c.isActive; });
+    }
+    if (opts.includeEmpty === false) {
+      cats = cats.filter(function(c) { return filterByMode(c.items || [], opts.mode || 'all').length > 0; });
+    }
+    if (opts.activeFirst) {
+      cats = cats.slice().sort(function(a, b) {
+        if (a.isActive && !b.isActive) return -1;
+        if (!a.isActive && b.isActive) return 1;
+        return 0;
+      });
+    }
+    return cats;
+  }
+
+  function mergeDictionaryHelper(defaultMap, options) {
+    markLibraryAccessed();
+    var opts = (options && typeof options === 'object') ? options : {};
+    var result = {};
+    var keyLookup = Object.create(null);
+    var sampleIsString = null;
+
+    if (defaultMap && typeof defaultMap === 'object' && !Array.isArray(defaultMap)) {
+      var origKeys = Object.keys(defaultMap);
+      for (var i = 0; i < origKeys.length; i++) {
+        var k = origKeys[i];
+        var arr = Array.isArray(defaultMap[k]) ? defaultMap[k].slice() : [];
+        if (sampleIsString === null && arr.length > 0) {
+          sampleIsString = typeof arr[0] === 'string';
+        }
+        result[k] = arr;
+        keyLookup[k.trim().toLowerCase()] = k;
+      }
+    }
+
+    var expectsStrings = opts.format === 'texts' || (opts.format !== 'items' && sampleIsString !== false);
+    var prefix = typeof opts.labelPrefix === 'string' ? opts.labelPrefix : '';
+    var mergeSameName = opts.mergeSameName !== false;
+    var cats = getScopedCategories(opts);
+
+    for (var c = 0; c < cats.length; c++) {
+      var cat = cats[c];
+      var catItems = filterByMode(cat.items || [], opts.mode || 'all');
+      if (catItems.length === 0 && opts.includeEmpty !== true) continue;
+
+      var normName = String(cat.name || '').trim().toLowerCase();
+      var targetKey = (mergeSameName && keyLookup[normName]) ? keyLookup[normName] : (prefix + cat.name);
+      var existing = Array.isArray(result[targetKey]) ? result[targetKey].slice() : [];
+      var seen = Object.create(null);
+      for (var e = 0; e < existing.length; e++) {
+        var ek = extractEntryKey(existing[e], opts.getKey);
+        if (ek) seen[ek] = true;
+      }
+      var additions = [];
+      for (var j = 0; j < catItems.length; j++) {
+        var raw = catItems[j];
+        var mapped = typeof opts.mapItem === 'function'
+          ? opts.mapItem(raw, cat)
+          : (expectsStrings ? raw.text : toMergedGlobalObject(raw));
+        if (mapped === null || mapped === undefined) continue;
+        var mk = extractEntryKey(mapped, opts.getKey);
+        if (mk && seen[mk]) continue;
+        if (mk) seen[mk] = true;
+        additions.push(mapped);
+      }
+      result[targetKey] = opts.globalFirst ? additions.concat(existing) : existing.concat(additions);
+      keyLookup[targetKey.trim().toLowerCase()] = targetKey;
+    }
+    return result;
+  }
+
+  function mergeCategoriesHelper(defaultCategories, options) {
+    markLibraryAccessed();
+    var opts = (options && typeof options === 'object') ? options : {};
+    if (defaultCategories && typeof defaultCategories === 'object' && !Array.isArray(defaultCategories)) {
+      return mergeDictionaryHelper(defaultCategories, opts);
+    }
+
+    var baseCats = Array.isArray(defaultCategories) ? defaultCategories : [];
+    var itemsKey = typeof opts.itemsKey === 'string' && opts.itemsKey
+      ? opts.itemsKey
+      : detectCategoryItemsKey(baseCats[0]);
+    var sampleEntry = null;
+    for (var s = 0; s < baseCats.length; s++) {
+      var arr = baseCats[s] && baseCats[s][itemsKey];
+      if (Array.isArray(arr) && arr.length > 0) {
+        sampleEntry = arr[0];
+        break;
+      }
+    }
+    var expectsStrings = opts.format === 'texts' || (opts.format !== 'items' && typeof sampleEntry === 'string');
+    var prefix = typeof opts.labelPrefix === 'string' ? opts.labelPrefix : '';
+    var mergeSameName = opts.mergeSameName !== false;
+
+    var out = [];
+    var byNameIndex = Object.create(null);
+    for (var i = 0; i < baseCats.length; i++) {
+      var orig = baseCats[i];
+      if (!orig || typeof orig !== 'object') continue;
+      var cloned = cloneShallow(orig);
+      if (Array.isArray(orig[itemsKey])) cloned[itemsKey] = orig[itemsKey].slice();
+      if (!cloned.source) cloned.source = 'game_default';
+      var label = String(cloned.name || cloned.title || cloned.label || cloned.id || '').trim().toLowerCase();
+      if (label) byNameIndex[label] = out.length;
+      out.push(cloned);
+    }
+
+    var cats = getScopedCategories(opts);
+    var globalAdded = [];
+    for (var c = 0; c < cats.length; c++) {
+      var cat = cats[c];
+      var catItems = filterByMode(cat.items || [], opts.mode || 'all');
+      if (catItems.length === 0 && opts.includeEmpty === false) continue;
+
+      var mappedEntries = catItems.map(function(raw) {
+        if (typeof opts.mapItem === 'function') return opts.mapItem(raw, cat);
+        return expectsStrings ? raw.text : toMergedGlobalObject(raw);
+      }).filter(function(v) { return v !== null && v !== undefined; });
+
+      var normName = String(cat.name || '').trim().toLowerCase();
+      if (mergeSameName && Object.prototype.hasOwnProperty.call(byNameIndex, normName)) {
+        var targetCat = out[byNameIndex[normName]];
+        var existingList = Array.isArray(targetCat[itemsKey]) ? targetCat[itemsKey].slice() : [];
+        var seen = Object.create(null);
+        for (var e = 0; e < existingList.length; e++) {
+          var ek = extractEntryKey(existingList[e], opts.getKey);
+          if (ek) seen[ek] = true;
+        }
+        var extra = [];
+        for (var m = 0; m < mappedEntries.length; m++) {
+          var mk = extractEntryKey(mappedEntries[m], opts.getKey);
+          if (mk && seen[mk]) continue;
+          if (mk) seen[mk] = true;
+          extra.push(mappedEntries[m]);
+        }
+        targetCat[itemsKey] = opts.globalFirst ? extra.concat(existingList) : existingList.concat(extra);
+        targetCat.mergedWithGlobal = true;
+        targetCat.folderId = cat.folderId;
+        targetCat.folderName = cat.name;
+        targetCat.isActive = Boolean(cat.isActive);
+      } else {
+        var displayName = prefix + cat.name;
+        var entry = {
+          id: 'wf_folder_' + cat.id,
+          folderId: cat.folderId,
+          name: displayName,
+          title: displayName,
+          label: displayName,
+          description: cat.description || '',
+          source: 'global_library',
+          isGlobalFolder: true,
+          isActive: Boolean(cat.isActive),
+          items: catItems.map(toMergedGlobalObject),
+          words: (cat.words || []).slice(),
+          sentences: (cat.sentences || []).slice(),
+          wordTexts: (cat.wordTexts || []).slice(),
+          sentenceTexts: (cat.sentenceTexts || []).slice(),
+          allTexts: (cat.allTexts || []).slice(),
+          itemCount: mappedEntries.length,
+          wordCount: cat.wordCount || 0,
+          sentenceCount: cat.sentenceCount || 0
+        };
+        entry[itemsKey] = mappedEntries;
+        globalAdded.push(entry);
+      }
+    }
+
+    return opts.globalFirst ? globalAdded.concat(out) : out.concat(globalAdded);
+  }
+
+  function emitLibraryEvent(name, detail) {
+    try {
+      window.dispatchEvent(new CustomEvent(name, { detail: detail }));
+    } catch (_) {}
+  }
+
+  function applyLibrarySnapshot(snap) {
+    if (!snap || typeof snap !== 'object') return;
+    currentLib = snap;
+    window.__WORDFUN_LIBRARY__ = currentLib;
+    if (!libReadyDispatched) {
+      libReadyDispatched = true;
+      emitLibraryEvent('wordfun:library-ready', currentLib);
+    }
+    emitLibraryEvent('wordfun:library-update', currentLib);
+    for (var i = 0; i < libListeners.length; i++) {
+      try { libListeners[i](currentLib); } catch (_) {}
+    }
+  }
+
+  var libraryApi = {
+    version: 1,
+    mode: 'merge',
+    overrideActive: false,
+    isMergeMode: function() { return true; },
+    isOverrideActive: function() { return false; },
+    isReady: function() { return Boolean(currentLib && Array.isArray(currentLib.folders)); },
+    getSnapshot: function() { markLibraryAccessed(); return currentLib; },
+    getFolders: function() { markLibraryAccessed(); return (currentLib.folders || []).slice(); },
+    getAllFolders: function() { markLibraryAccessed(); return (currentLib.folders || []).slice(); },
+    listFolders: function() { markLibraryAccessed(); return (currentLib.folders || []).slice(); },
+    getCategories: function() { markLibraryAccessed(); return getCategoriesList(); },
+    getActiveFolder: function() { markLibraryAccessed(); return currentLib.activeFolder || null; },
+    getActiveCategory: function() { markLibraryAccessed(); return currentLib.activeCategory || null; },
+    getSelectedFolderId: function() { markLibraryAccessed(); return currentLib.selectedFolderId || ''; },
+    getAllItems: function() { markLibraryAccessed(); return getAllItemsList(); },
+    getItems: function(folderId) { markLibraryAccessed(); return resolveScopedItems(folderId); },
+    getFolderItems: function(folderId) {
+      markLibraryAccessed();
+      if (typeof folderId !== 'string' || !folderId.trim()) return [];
+      return resolveScopedItems(folderId.trim());
+    },
+    getItemsForFolder: function(folderId) {
+      markLibraryAccessed();
+      if (typeof folderId !== 'string' || !folderId.trim()) return [];
+      return resolveScopedItems(folderId.trim());
+    },
+    getWords: function(folderId) {
+      markLibraryAccessed();
+      return resolveScopedItems(folderId).filter(function(it) { return it && it.mode === 'spelling'; });
+    },
+    getSentences: function(folderId) {
+      markLibraryAccessed();
+      return resolveScopedItems(folderId).filter(function(it) { return it && it.mode === 'sentence'; });
+    },
+    getWordTexts: function(folderId) {
+      markLibraryAccessed();
+      return resolveScopedItems(folderId)
+        .filter(function(it) { return it && it.mode === 'spelling' && typeof it.text === 'string'; })
+        .map(function(it) { return it.text; });
+    },
+    getSentenceTexts: function(folderId) {
+      markLibraryAccessed();
+      return resolveScopedItems(folderId)
+        .filter(function(it) { return it && it.mode === 'sentence' && typeof it.text === 'string'; })
+        .map(function(it) { return it.text; });
+    },
+    getTexts: function(folderId) {
+      markLibraryAccessed();
+      return resolveScopedItems(folderId)
+        .filter(function(it) { return it && typeof it.text === 'string'; })
+        .map(function(it) { return it.text; });
+    },
+    mergeItems: mergeItemsHelper,
+    mergeTexts: mergeTextsHelper,
+    mergeCategories: mergeCategoriesHelper,
+    mergeDictionary: mergeDictionaryHelper,
+    selectFolder: function(folderId) {
+      if (typeof folderId === 'string' && folderId.trim()) {
+        postLibHost('library_select_folder', { folderId: folderId.trim() });
+      }
+    },
+    openLibrary: function() {
+      postLibHost('library_open', {});
+    },
+    addItem: function(item) {
+      if (!item || typeof item !== 'object') return;
+      if (typeof item.text !== 'string' || !item.text.trim()) return;
+      var targetFolder = (typeof item.folderId === 'string' && item.folderId.trim())
+        ? item.folderId.trim()
+        : (currentLib.selectedFolderId || '');
+      postLibHost('library_add_item', {
+        text: item.text.trim().slice(0, 240),
+        mode: item.mode === 'sentence' ? 'sentence' : 'spelling',
+        category: typeof item.category === 'string' ? item.category.trim().slice(0, 60) : 'Custom',
+        hint: typeof item.hint === 'string' ? item.hint.trim().slice(0, 200) : '',
+        folderId: targetFolder
+      });
+    },
+    requestSync: function() {
+      postLibHost('library_request', {});
+    },
+    subscribe: function(cb) {
+      if (typeof cb !== 'function') return function() {};
+      markLiveSubscriber();
+      libListeners.push(cb);
+      try { cb(currentLib); } catch (_) {}
+      return function() {
+        var idx = libListeners.indexOf(cb);
+        if (idx !== -1) libListeners.splice(idx, 1);
+      };
+    },
+    onChange: function(cb) {
+      return libraryApi.subscribe(cb);
+    },
+    onPlayItem: function(cb) {
+      if (typeof cb !== 'function') return function() {};
+      markLiveSubscriber();
+      playItemListeners.push(cb);
+      return function() {
+        var idx = playItemListeners.indexOf(cb);
+        if (idx !== -1) playItemListeners.splice(idx, 1);
+      };
+    },
+    get storage() {
+      return window.WordFunStorage || null;
+    },
+    saveGameData: function(gameKey, data) {
+      if (window.WordFunStorage && typeof window.WordFunStorage.saveGameData === 'function') {
+        return window.WordFunStorage.saveGameData(gameKey, data);
+      }
+      return Promise.resolve(false);
+    },
+    loadGameData: function(gameKey) {
+      if (window.WordFunStorage && typeof window.WordFunStorage.loadGameData === 'function') {
+        return window.WordFunStorage.loadGameData(gameKey);
+      }
+      return Promise.resolve(null);
+    },
+    saveFolders: function(folders) {
+      if (window.WordFunStorage && typeof window.WordFunStorage.saveFolders === 'function') {
+        return window.WordFunStorage.saveFolders(folders);
+      }
+      return Promise.resolve(false);
+    },
+    loadFolders: function() {
+      if (window.WordFunStorage && typeof window.WordFunStorage.loadFolders === 'function') {
+        return window.WordFunStorage.loadFolders();
+      }
+      return Promise.resolve(null);
+    },
+    saveSettings: function(settingsObj) {
+      if (window.WordFunStorage && typeof window.WordFunStorage.saveSettings === 'function') {
+        return window.WordFunStorage.saveSettings(settingsObj);
+      }
+      return Promise.resolve(false);
+    },
+    saveProfiles: function(profiles) {
+      if (window.WordFunStorage && typeof window.WordFunStorage.saveProfiles === 'function') {
+        return window.WordFunStorage.saveProfiles(profiles);
+      }
+      return Promise.resolve(false);
+    },
+    loadProfiles: function() {
+      if (window.WordFunStorage && typeof window.WordFunStorage.loadProfiles === 'function') {
+        return window.WordFunStorage.loadProfiles();
+      }
+      return Promise.resolve(null);
+    }
+  };
+
+  window.WordFunLibrary = libraryApi;
+  window.__WORDFUN_LIBRARY__ = currentLib;
+
+  // Detect games that listen to the DOM wordfun:library-update event directly
+  if (typeof window.addEventListener === 'function' && !window.__WORDFUN_LIB_EVT_PATCHED__) {
+    window.__WORDFUN_LIB_EVT_PATCHED__ = true;
+    var origAddEvt = window.addEventListener.bind(window);
+    window.addEventListener = function(type, listener, options) {
+      if (type === 'wordfun:library-update') {
+        markLiveSubscriber();
+      } else if (type === 'wordfun:library-ready') {
+        markLibraryAccessed();
+      }
+      return origAddEvt(type, listener, options);
+    };
+  }
+
+  // Virtual JSON fetch endpoints for /wordfun/*.json (full merge & categorized folder support)
+  if (typeof window.fetch === 'function' && !window.__WORDFUN_LIB_FETCH_PATCHED__) {
+    window.__WORDFUN_LIB_FETCH_PATCHED__ = true;
+    var prevFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      var reqUrl = typeof input === 'string' ? input : (input && typeof input.url === 'string' ? input.url : '');
+      if (typeof reqUrl === 'string') {
+        var cleanPath = reqUrl.trim().split('?')[0].split('#')[0].replace(/^\.?\/+/, '').toLowerCase();
+        var payload = null;
+        if (cleanPath === 'wordfun/library.json') payload = currentLib;
+        else if (cleanPath === 'wordfun/folders.json') payload = currentLib.folders || [];
+        else if (cleanPath === 'wordfun/categories.json') payload = getCategoriesList();
+        else if (cleanPath === 'wordfun/active-category.json') payload = currentLib.activeCategory || null;
+        else if (cleanPath === 'wordfun/items.json') payload = getActiveItemsList();
+        else if (cleanPath === 'wordfun/all-items.json') payload = getAllItemsList();
+        else if (cleanPath === 'wordfun/words.json') payload = currentLib.words || [];
+        else if (cleanPath === 'wordfun/all-words.json') payload = currentLib.allWords || getAllItemsList().filter(function(it) { return it.mode === 'spelling'; });
+        else if (cleanPath === 'wordfun/sentences.json') payload = currentLib.sentences || [];
+        else if (cleanPath === 'wordfun/all-sentences.json') payload = currentLib.allSentences || getAllItemsList().filter(function(it) { return it.mode === 'sentence'; });
+        else if (cleanPath === 'wordfun/texts.json') payload = currentLib.activeTexts || getActiveItemsList().map(function(it) { return it.text; });
+        else if (cleanPath === 'wordfun/all-texts.json') payload = currentLib.allTexts || getAllItemsList().map(function(it) { return it.text; });
+        if (payload !== null) {
+          markLibraryAccessed();
+          return Promise.resolve(new Response(JSON.stringify(payload), {
+            status: 200,
+            statusText: 'OK',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }));
+        }
+      }
+      return prevFetch(input, init);
+    };
+  }
+
+  // Listen for live host updates when user switches folders or edits words/sentences
+  window.addEventListener('message', function(ev) {
+    if (ev.source !== window.parent) return;
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object' || msg.source !== HOST_TAG) return;
+    if (msg.kind === 'library_sync' && msg.payload) {
+      applyLibrarySnapshot(msg.payload);
+    } else if (msg.kind === 'play_item' && msg.payload) {
+      emitLibraryEvent('wordfun:play-item', msg.payload);
+      for (var j = 0; j < playItemListeners.length; j++) {
+        try { playItemListeners[j](msg.payload); } catch (_) {}
+      }
+    }
+  });
+
+  if (seedLibrary && typeof seedLibrary === 'object') {
+    libReadyDispatched = true;
+    setTimeout(function() { emitLibraryEvent('wordfun:library-ready', currentLib); }, 0);
+  }
+  postLibHost('library_request', {});
+
+
+  // 7. Host-promoted Fullscreen bridge (keeps launcher Library modal visible on top)
+
+  (function(){
+    if (window.__WORDFUN_FS_BRIDGE_INSTALLED__) return;
+    window.__WORDFUN_FS_BRIDGE_INSTALLED__ = true;
+    var FS_BRIDGE_TAG = 'WORDFUN_CUSTOM_GAME';
+    var FS_HOST_TAG = 'WORDFUN_HOST';
+    var origElProto = window.Element && Element.prototype;
+    var origDocProto = window.Document && Document.prototype;
+    if (!origElProto || !origDocProto) return;
+
+    var origReqFs = origElProto.requestFullscreen || origElProto.webkitRequestFullscreen || origElProto.msRequestFullscreen || null;
+    var origExitFs = origDocProto.exitFullscreen || origDocProto.webkitExitFullscreen || origDocProto.msExitFullscreen || null;
+
+    function getDescriptor(prop) {
+      try {
+        return Object.getOwnPropertyDescriptor(document, prop) || Object.getOwnPropertyDescriptor(origDocProto, prop) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    var fsElDesc = getDescriptor('fullscreenElement');
+    var webkitFsElDesc = getDescriptor('webkitFullscreenElement');
+    var msFsElDesc = getDescriptor('msFullscreenElement');
+
+    function getNativeFsEl() {
+      try {
+        if (fsElDesc && typeof fsElDesc.get === 'function') {
+          var el = fsElDesc.get.call(document);
+          if (el) return el;
+        }
+        if (webkitFsElDesc && typeof webkitFsElDesc.get === 'function') {
+          var wel = webkitFsElDesc.get.call(document);
+          if (wel) return wel;
+        }
+        if (msFsElDesc && typeof msFsElDesc.get === 'function') {
+          var mel = msFsElDesc.get.call(document);
+          if (mel) return mel;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    var hostFullscreenActive = false;
+    var virtualFsEl = null;
+    var pendingFsTarget = null;
+    var pendingFsResolvers = [];
+    var pendingFsTimer = null;
+
+    function isEmbeddedInLauncher() {
+      try {
+        return Boolean(window.parent && window.parent !== window);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function postFsHost(kind, payload) {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ source: FS_BRIDGE_TAG, kind: kind, payload: payload }, '*');
+        }
+      } catch (_) {}
+    }
+
+    function flushPendingResolvers() {
+      if (pendingFsTimer !== null) {
+        clearTimeout(pendingFsTimer);
+        pendingFsTimer = null;
+      }
+      var list = pendingFsResolvers.splice(0, pendingFsResolvers.length);
+      for (var i = 0; i < list.length; i++) {
+        try { list[i](); } catch (_) {}
+      }
+    }
+
+    function emitFsChange(target) {
+      try {
+        var evt = typeof Event === 'function' ? new Event('fullscreenchange', { bubbles: true }) : null;
+        if (evt) {
+          if (
+            target &&
+            target !== document &&
+            target.isConnected !== false &&
+            typeof target.dispatchEvent === 'function'
+          ) {
+            target.dispatchEvent(evt);
+          } else {
+            document.dispatchEvent(evt);
+          }
+        }
+      } catch (_) {}
+      try {
+        var wevt = typeof Event === 'function' ? new Event('webkitfullscreenchange', { bubbles: true }) : null;
+        if (wevt) document.dispatchEvent(wevt);
+      } catch (_) {}
+    }
+
+    function currentVirtualFsEl() {
+      return getNativeFsEl() || (hostFullscreenActive ? (virtualFsEl || document.documentElement || document.body) : null);
+    }
+
+    function defineDocGetter(prop, getter) {
+      try {
+        Object.defineProperty(document, prop, {
+          configurable: true,
+          enumerable: true,
+          get: getter
+        });
+      } catch (_) {}
+    }
+
+    defineDocGetter('fullscreenElement', currentVirtualFsEl);
+    defineDocGetter('webkitFullscreenElement', currentVirtualFsEl);
+    defineDocGetter('msFullscreenElement', currentVirtualFsEl);
+    defineDocGetter('fullscreen', function() { return Boolean(currentVirtualFsEl()); });
+    defineDocGetter('webkitIsFullScreen', function() { return Boolean(currentVirtualFsEl()); });
+
+    function patchedRequestFullscreen() {
+      var target = this || document.documentElement;
+      if (!isEmbeddedInLauncher()) {
+        if (typeof origReqFs === 'function') {
+          try {
+            return Promise.resolve(origReqFs.apply(target, arguments));
+          } catch (err) {
+            return Promise.reject(err);
+          }
+        }
+        return Promise.resolve();
+      }
+      if (hostFullscreenActive) {
+        virtualFsEl = target;
+        return Promise.resolve();
+      }
+      pendingFsTarget = target;
+      return new Promise(function(resolve) {
+        pendingFsResolvers.push(resolve);
+        if (pendingFsTimer !== null) clearTimeout(pendingFsTimer);
+        pendingFsTimer = setTimeout(function() {
+          pendingFsTarget = null;
+          flushPendingResolvers();
+        }, 700);
+        postFsHost('fullscreen_request', { enter: true });
+      });
+    }
+
+    function patchedExitFullscreen() {
+      var nativeEl = getNativeFsEl();
+      if (nativeEl && typeof origExitFs === 'function') {
+        try {
+          var res = origExitFs.apply(document, arguments);
+          if (!hostFullscreenActive) return Promise.resolve(res);
+        } catch (_) {}
+      }
+      if (!isEmbeddedInLauncher()) {
+        return Promise.resolve();
+      }
+      if (!hostFullscreenActive) {
+        return Promise.resolve();
+      }
+      return new Promise(function(resolve) {
+        pendingFsResolvers.push(resolve);
+        if (pendingFsTimer !== null) clearTimeout(pendingFsTimer);
+        pendingFsTimer = setTimeout(function() {
+          flushPendingResolvers();
+        }, 700);
+        postFsHost('fullscreen_request', { enter: false });
+      });
+    }
+
+    try { origElProto.requestFullscreen = patchedRequestFullscreen; } catch (_) {}
+    try { if ('webkitRequestFullscreen' in origElProto) origElProto.webkitRequestFullscreen = patchedRequestFullscreen; } catch (_) {}
+    try { if ('msRequestFullscreen' in origElProto) origElProto.msRequestFullscreen = patchedRequestFullscreen; } catch (_) {}
+    try { origDocProto.exitFullscreen = patchedExitFullscreen; } catch (_) {}
+    try { if ('webkitExitFullscreen' in origDocProto) origDocProto.webkitExitFullscreen = patchedExitFullscreen; } catch (_) {}
+    try { if ('msExitFullscreen' in origDocProto) origDocProto.msExitFullscreen = patchedExitFullscreen; } catch (_) {}
+
+    window.addEventListener('message', function(ev) {
+      if (ev.source !== window.parent) return;
+      var msg = ev.data;
+      if (!msg || typeof msg !== 'object' || msg.source !== FS_HOST_TAG) return;
+      if (msg.kind !== 'fullscreen_sync' || !msg.payload) return;
+
+      var payload = msg.payload;
+      if (payload.fallbackNative && pendingFsTarget && typeof origReqFs === 'function') {
+        var fallbackEl = pendingFsTarget;
+        pendingFsTarget = null;
+        try {
+          Promise.resolve(origReqFs.call(fallbackEl)).catch(function() {}).finally(flushPendingResolvers);
+        } catch (_) {
+          flushPendingResolvers();
+        }
+        return;
+      }
+
+      var nextActive = Boolean(payload.isFullscreen) && !getNativeFsEl();
+      var prevActive = hostFullscreenActive;
+      var prevTarget = virtualFsEl;
+      hostFullscreenActive = nextActive;
+      virtualFsEl = nextActive ? (pendingFsTarget || virtualFsEl || document.documentElement || document.body) : null;
+      pendingFsTarget = null;
+      flushPendingResolvers();
+
+      if (nextActive !== prevActive) {
+        emitFsChange(nextActive ? virtualFsEl : prevTarget);
+      }
+    });
+  })();
+
+
+  // 8. Launcher Database Connector SDK (window.WordFunDatabase)
+
+  // Direct Launcher Database Connector SDK (window.WordFunDatabase)
+  var dbGameMeta = {"gameId":"","gameTitle":""};
+  var pendingDbRequests = Object.create(null);
+
+  function postDbRequest(kind, payload) {
+    return new Promise(function(resolve) {
+      var reqId = 'db_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      var timer = setTimeout(function() {
+        delete pendingDbRequests[reqId];
+        resolve({ success: false, message: 'Launcher database sync timed out.' });
+      }, 20000);
+      pendingDbRequests[reqId] = function(res) {
+        clearTimeout(timer);
+        delete pendingDbRequests[reqId];
+        resolve(res || { success: false, message: 'No response from launcher.' });
+      };
+      var msgPayload = {};
+      if (payload && typeof payload === 'object') {
+        Object.keys(payload).forEach(function(k) { msgPayload[k] = payload[k]; });
+      }
+      msgPayload.requestId = reqId;
+      postHost(kind, msgPayload);
+    });
+  }
+
+  window.addEventListener('message', function(ev) {
+    if (ev.source !== window.parent) return;
+    var msg = ev.data;
+    if (!msg || typeof msg !== 'object' || msg.source !== 'WORDFUN_HOST') return;
+    if ((msg.kind === 'database_save_result' || msg.kind === 'database_load_result') && msg.payload) {
+      var rId = msg.payload.requestId;
+      if (rId && typeof pendingDbRequests[rId] === 'function') {
+        pendingDbRequests[rId](msg.payload);
+      }
+    }
+  });
+
+  function readStorageAll() {
+    return typeof window.__WORDFUN_STORAGE_SNAPSHOT__ === 'function'
+      ? window.__WORDFUN_STORAGE_SNAPSHOT__()
+      : {};
+  }
+
+  function safeParseJson(raw, fallback) {
+    if (typeof raw !== 'string') return fallback;
+    try { return JSON.parse(raw); } catch (_) { return fallback; }
+  }
+
+  function defaultKeyPrefix() {
+    var base = String((dbGameMeta && dbGameMeta.gameTitle) || (dbGameMeta && dbGameMeta.gameId) || 'game')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);
+    return (base || 'wordfun_game') + '_';
+  }
+
+  var GAME_DATA_KEY_PREFIX = '__wf_game_data_v1__::';
+  function isWordGeniusKey(gameKey) {
+    var norm = String(gameKey || '').trim().toLowerCase();
+    if (norm === 'word-genius' || norm === 'word_genius' || norm === 'wordgenius') return true;
+    var titleLow = String((dbGameMeta && dbGameMeta.gameTitle) || document.title || '').toLowerCase();
+    return !norm && titleLow.indexOf('word genius') !== -1;
+  }
+  function resolveScopedStorageKey(suffix) {
+    if (
+      window.localStorage.getItem('word_genius_' + suffix) !== null ||
+      String((dbGameMeta && dbGameMeta.gameTitle) || document.title || '').toLowerCase().indexOf('word genius') !== -1
+    ) {
+      return 'word_genius_' + suffix;
+    }
+    return defaultKeyPrefix() + suffix;
+  }
+  function persistUnifiedGameData(gameKey, payload) {
+    if (!payload || typeof payload !== 'object') return false;
+    var cleanGameKey = String(gameKey || (dbGameMeta && dbGameMeta.gameId) || 'default').trim().slice(0, 120) || 'default';
+    var ok = true;
+    if (isWordGeniusKey(cleanGameKey)) {
+      if (Array.isArray(payload.folders)) {
+        ok = dbApi.setJson('word_genius_folders_v1', payload.folders) && ok;
+      }
+      if (payload.settings && typeof payload.settings === 'object' && !Array.isArray(payload.settings)) {
+        ok = dbApi.setJson('word_genius_settings_v1', payload.settings) && ok;
+      }
+      if (Array.isArray(payload.quickProfiles)) {
+        ok = dbApi.setJson('word_genius_profiles_v1', payload.quickProfiles) && ok;
+      }
+      var extraKeys = Object.keys(payload).filter(function(k) {
+        return k !== 'folders' && k !== 'settings' && k !== 'quickProfiles' && k !== 'updatedAt';
+      });
+      if (extraKeys.length > 0) {
+        var extras = {};
+        extraKeys.forEach(function(k) { extras[k] = payload[k]; });
+        ok = dbApi.setJson(GAME_DATA_KEY_PREFIX + cleanGameKey, extras) && ok;
+      }
+      return ok;
+    }
+    return dbApi.setJson(GAME_DATA_KEY_PREFIX + cleanGameKey, payload);
+  }
+  function loadUnifiedGameData(gameKey) {
+    var cleanGameKey = String(gameKey || (dbGameMeta && dbGameMeta.gameId) || 'default').trim().slice(0, 120) || 'default';
+    if (isWordGeniusKey(cleanGameKey)) {
+      var rawFolders = dbApi.getJson('word_genius_folders_v1', null);
+      var rawSettings = dbApi.getJson('word_genius_settings_v1', null);
+      var rawProfiles = dbApi.getJson('word_genius_profiles_v1', null);
+      var rawExtra = dbApi.getJson(GAME_DATA_KEY_PREFIX + cleanGameKey, null);
+      if (rawFolders === null && rawSettings === null && rawProfiles === null && rawExtra === null) {
+        return null;
+      }
+      var combined = (rawExtra && typeof rawExtra === 'object' && !Array.isArray(rawExtra)) ? Object.assign({}, rawExtra) : {};
+      if (Array.isArray(rawFolders)) combined.folders = rawFolders;
+      if (rawSettings && typeof rawSettings === 'object' && !Array.isArray(rawSettings)) combined.settings = rawSettings;
+      if (Array.isArray(rawProfiles)) combined.quickProfiles = rawProfiles;
+      return combined;
+    }
+    return dbApi.getJson(GAME_DATA_KEY_PREFIX + cleanGameKey, null);
+  }
+
+  var dbApi = {
+    version: 1,
+    isConnected: function() { return true; },
+    getGameInfo: function() {
+      var all = readStorageAll();
+      return {
+        gameId: (dbGameMeta && dbGameMeta.gameId) || '',
+        gameTitle: (dbGameMeta && dbGameMeta.gameTitle) || document.title || '',
+        mode: 'github_txt_sync',
+        storageKeys: Object.keys(all)
+      };
+    },
+    get: function(key, fallback) {
+      try {
+        var v = window.localStorage.getItem(String(key));
+        return v !== null ? v : (fallback !== undefined ? fallback : null);
+      } catch (_) {
+        return fallback !== undefined ? fallback : null;
+      }
+    },
+    getItem: function(key) {
+      try {
+        return window.localStorage.getItem(String(key));
+      } catch (_) {
+        return null;
+      }
+    },
+    set: function(key, value) {
+      try {
+        var sv = typeof value === 'string' ? value : JSON.stringify(value);
+        window.localStorage.setItem(String(key), sv);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+    setItem: function(key, value) {
+      return dbApi.set(key, value);
+    },
+    remove: function(key) {
+      try { window.localStorage.removeItem(String(key)); return true; } catch (_) { return false; }
+    },
+    removeItem: function(key) {
+      return dbApi.remove(key);
+    },
+    getJson: function(key, fallback) {
+      return safeParseJson(dbApi.get(key, null), fallback !== undefined ? fallback : null);
+    },
+    setJson: function(key, value) {
+      try {
+        window.localStorage.setItem(String(key), JSON.stringify(value));
+        return true;
+      } catch (_) {
+        return false;
+      }
+    },
+    getAll: readStorageAll,
+    setAll: function(map) {
+      if (!map || typeof map !== 'object') return false;
+      Object.keys(map).forEach(function(k) {
+        var val = map[k];
+        if (val === undefined) return;
+        dbApi.set(k, typeof val === 'string' ? val : JSON.stringify(val));
+      });
+      return true;
+    },
+    saveGameData: function(gameKey, data) {
+      var ok = persistUnifiedGameData(gameKey, data);
+      return Promise.resolve(ok);
+    },
+    loadGameData: function(gameKey) {
+      return Promise.resolve(loadUnifiedGameData(gameKey));
+    },
+    save: function(gameKey, data) {
+      return dbApi.saveGameData(gameKey, data);
+    },
+    load: function(gameKey) {
+      return dbApi.loadGameData(gameKey);
+    },
+    saveFolders: function(folders, key) {
+      return Promise.resolve(dbApi.setJson(key || resolveScopedStorageKey('folders_v1'), folders));
+    },
+    loadFolders: function(fallback, key) {
+      return Promise.resolve(dbApi.getJson(key || resolveScopedStorageKey('folders_v1'), fallback !== undefined ? fallback : null));
+    },
+    saveSettings: function(settingsObj, key) {
+      return Promise.resolve(dbApi.setJson(key || resolveScopedStorageKey('settings_v1'), settingsObj));
+    },
+    loadSettings: function(fallback, key) {
+      return dbApi.getJson(key || resolveScopedStorageKey('settings_v1'), fallback);
+    },
+    saveProfiles: function(profiles, key) {
+      return Promise.resolve(dbApi.setJson(key || resolveScopedStorageKey('profiles_v1'), profiles));
+    },
+    loadProfiles: function(fallback, key) {
+      return dbApi.getJson(key || resolveScopedStorageKey('profiles_v1'), fallback !== undefined ? fallback : []);
+    },
+    saveSetup: function(setupObj, key) {
+      return dbApi.setJson(key || (defaultKeyPrefix() + 'setup_v1'), setupObj);
+    },
+    loadSetup: function(fallback, key) {
+      return dbApi.getJson(key || (defaultKeyPrefix() + 'setup_v1'), fallback);
+    },
+    syncToGitHub: function() {
+      var snap = readStorageAll();
+      return postDbRequest('database_save_request', { storage: snap });
+    },
+    saveToGitHub: function() {
+      return dbApi.syncToGitHub();
+    },
+    loadFromGitHub: function(forceOverwrite) {
+      return postDbRequest('database_load_request', { forceOverwrite: forceOverwrite !== false });
+    },
+    subscribe: function(cb) {
+      return typeof window.__WORDFUN_STORAGE_SUBSCRIBE__ === 'function'
+        ? window.__WORDFUN_STORAGE_SUBSCRIBE__(cb)
+        : function() {};
+    },
+    onChange: function(cb) {
+      return dbApi.subscribe(cb);
+    },
+    get library() {
+      return window.WordFunLibrary || null;
+    }
+  };
+
+  window.WordFunDatabase = dbApi;
+  window.WordFunDB = dbApi;
+  window.WordFunStorage = dbApi;
+
+  // Capture custom game-save events (e.g. Word Genius's wordgenius:save CustomEvent)
+  window.addEventListener('wordgenius:save', function(ev) {
+    try {
+      var detail = ev && ev.detail;
+      if (detail && detail.payload && typeof detail.payload === 'object') {
+        persistUnifiedGameData(detail.gameId || 'word-genius', detail.payload);
+      }
+    } catch (_) {}
+  });
+
+  // Virtual /wordfun/game-save.json fetch endpoint for direct declarative reads
+  if (typeof window.fetch === 'function' && !window.__WORDFUN_DB_FETCH_PATCHED__) {
+    window.__WORDFUN_DB_FETCH_PATCHED__ = true;
+    var dbPrevFetch = window.fetch.bind(window);
+    window.fetch = function(input, init) {
+      var reqUrl = typeof input === 'string' ? input : (input && typeof input.url === 'string' ? input.url : '');
+      if (typeof reqUrl === 'string') {
+        var cleanPath = reqUrl.trim().split('?')[0].split('#')[0].replace(/^\.?\/+/, '').toLowerCase();
+        if (cleanPath === 'wordfun/game-save.json' || cleanPath === 'wordfun/database.json') {
+          var data = cleanPath === 'wordfun/database.json'
+            ? { game: dbApi.getGameInfo(), save: readStorageAll(), library: window.__WORDFUN_LIBRARY__ || null }
+            : readStorageAll();
+          return Promise.resolve(new Response(JSON.stringify(data), {
+            status: 200,
+            statusText: 'OK',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' }
+          }));
+        }
+      }
+      return dbPrevFetch(input, init);
+    };
+  }
+
+  try {
+    setTimeout(function() {
+      try {
+        window.dispatchEvent(new CustomEvent('wordfun:database-ready', { detail: dbApi.getGameInfo() }));
+      } catch (_) {}
+    }, 0);
+  } catch (_) {}
+
+
+  // Notify host once DOM is interactive/loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() { postHost('ready', {}); });
+  } else {
+    postHost('ready', {});
+  }
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a0b3d">
+<title>Bubble Pop!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;margin:0;overflow:hidden;background:#0b0620;
+  font-family:'Baloo 2','Trebuchet MS',system-ui,sans-serif;color:#fff}
+#cv{position:fixed;inset:0;display:block;touch-action:none}
+
+/* ---------- top bar ---------- */
+#topbar{position:fixed;top:14px;right:14px;display:flex;gap:9px;z-index:60;transition:opacity .25s}
+.icon{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;font-size:20px;line-height:1;
+  display:flex;align-items:center;justify-content:center;color:#fff;
+  background:rgba(255,255,255,.13);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.35);
+  transition:transform .12s,background .12s}
+.icon:hover{background:rgba(255,255,255,.24);transform:translateY(-2px)}
+.icon:active{transform:scale(.92)}
+.icon.off{opacity:.42}
+#btnPause{display:none;position:fixed;top:14px;right:14px;z-index:60}
+
+/* ---------- screens ---------- */
+#ui{position:fixed;inset:0;pointer-events:none;z-index:20}
+.screen{position:absolute;inset:0;display:none;padding:22px;overflow-y:auto;-webkit-overflow-scrolling:touch;pointer-events:auto}
+.screen:empty,.screen:not(.active){pointer-events:none}
+.screen.active{display:flex}
+.wrap{margin:auto;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:760px;
+  animation:pop .3s cubic-bezier(.2,1.4,.5,1)}
+.wrap.wide{max-width:960px}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+
+.logo{text-align:center;margin-bottom:4px}
+.logo h1{margin:0;font-size:clamp(46px,12vw,110px);line-height:.88;font-weight:800;letter-spacing:-2px;
+  background:linear-gradient(180deg,#ffffff 0%,#ffe9a8 38%,#ffb3e6 66%,#8fe3ff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 5px 0 rgba(60,20,120,.55)) drop-shadow(0 0 34px rgba(120,200,255,.55))}
+.logo p{margin:10px 0 0;font-size:clamp(14px,2.4vw,19px);opacity:.8;letter-spacing:.5px}
+
+h2.q{margin:0;font-size:clamp(22px,4.4vw,36px);font-weight:800;text-align:center;
+  text-shadow:0 3px 0 rgba(60,20,120,.5)}
+.hint{margin:-8px 0 0;font-size:15px;opacity:.65}
+
+/* buttons */
+.btn{border:0;cursor:pointer;font-family:inherit;font-weight:800;color:#fff;
+  padding:15px 30px;border-radius:20px;font-size:clamp(16px,2.3vw,21px);
+  background:linear-gradient(180deg,#7c5cff,#5b2bd6);
+  box-shadow:0 7px 0 #3a1a99,0 14px 26px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35);
+  transition:transform .1s,box-shadow .1s;white-space:nowrap}
+.btn:active{transform:translateY(6px);box-shadow:0 1px 0 #3a1a99,0 4px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.35)}
+.btn.pink{background:linear-gradient(180deg,#ff7ec2,#e0359b);box-shadow:0 7px 0 #a2186c,0 14px 26px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.pink:active{box-shadow:0 1px 0 #a2186c,0 4px 12px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.4)}
+.btn.ghost{background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.btn.ghost:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.btn.xl{padding:20px 58px;font-size:clamp(20px,3.4vw,30px);border-radius:26px}
+.btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.6)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* choice cards */
+.choices{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%}
+.choice{flex:1 1 190px;max-width:270px;min-height:150px;border-radius:26px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 10px 26px rgba(0,0,0,.35);
+  color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:transform .15s,box-shadow .15s}
+.choice:hover{transform:translateY(-5px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 18px 34px rgba(0,0,0,.45)}
+.choice:active{transform:translateY(0) scale(.97)}
+.choice .ico{font-size:44px;line-height:1}
+.choice .t{font-weight:800;font-size:21px}
+.choice .s{font-size:13px;opacity:.68}
+
+/* segmented */
+.seg{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+.seg button{padding:12px 20px;border-radius:16px;border:0;cursor:pointer;font-family:inherit;
+  font-weight:800;font-size:16px;background:rgba(255,255,255,.1);color:#fff;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transition:.15s}
+.seg button:hover{background:rgba(255,255,255,.19)}
+.seg button.sel{background:linear-gradient(180deg,#7c5cff,#5b2bd6);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 6px 20px rgba(124,92,255,.5)}
+.optgroup{width:100%;display:flex;flex-direction:column;gap:9px;align-items:center}
+.optlabel{font-size:14px;letter-spacing:1.4px;text-transform:uppercase;opacity:.6;font-weight:700}
+
+/* letters grid */
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:9px;width:100%}
+.lbtn{aspect-ratio:1;border-radius:15px;border:0;cursor:pointer;font-family:inherit;font-weight:800;
+  font-size:clamp(17px,2.6vw,23px);color:#fff;background:rgba(255,255,255,.1);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);transition:.13s}
+.lbtn:hover{background:rgba(255,255,255,.2)}
+.lbtn.sel{background:linear-gradient(180deg,#3ee0f0,#1b9fd6);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 6px 18px rgba(62,224,240,.5)}
+.quickrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pill{padding:8px 16px;border-radius:99px;border:0;cursor:pointer;font-family:inherit;font-weight:700;
+  font-size:14px;color:#fff;background:rgba(255,255,255,.12);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22);transition:.13s}
+.pill:hover{background:rgba(255,255,255,.24)}
+
+/* folders */
+.folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;width:100%}
+.folder{border:0;cursor:pointer;font-family:inherit;color:#fff;border-radius:20px;padding:16px 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.3);
+  display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s}
+.folder:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 16px 30px rgba(0,0,0,.4)}
+.folder .fi{font-size:32px}
+.folder .fn{font-weight:800;font-size:16px}
+.folder .fw{font-size:11px;opacity:.6;text-align:center;line-height:1.25}
+
+.numinput{width:170px;padding:13px 16px;border-radius:16px;border:0;font-family:inherit;font-weight:800;
+  font-size:20px;text-align:center;color:#fff;background:rgba(255,255,255,.15);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);outline:none}
+.numinput::placeholder{color:rgba(255,255,255,.4)}
+
+/* result */
+.stars{font-size:clamp(40px,9vw,72px);letter-spacing:6px;filter:drop-shadow(0 0 22px rgba(255,220,80,.8));
+  animation:starPulse 1.4s ease-in-out infinite}
+@keyframes starPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.stat{padding:12px 22px;border-radius:16px;background:rgba(255,255,255,.1);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.16);font-size:16px}
+.stat b{font-size:20px;color:#ffe27a}
+
+/* library list */
+.liblist{width:100%;display:flex;flex-direction:column;gap:10px}
+.libitem{background:rgba(255,255,255,.08);border-radius:16px;padding:12px 16px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.libitem h4{margin:0 0 4px;font-size:16px}
+.libitem p{margin:0;font-size:13px;opacity:.7;line-height:1.5;letter-spacing:.5px}
+
+/* settings */
+.slider{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.slider label{font-size:14px;letter-spacing:1px;text-transform:uppercase;opacity:.65;font-weight:700}
+input[type=range]{width:100%;height:8px;-webkit-appearance:none;appearance:none;border-radius:99px;
+  background:rgba(255,255,255,.2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(180deg,#7c5cff,#5b2bd6);box-shadow:0 0 0 3px rgba(255,255,255,.5),0 4px 10px rgba(0,0,0,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;
+  background:linear-gradient(180deg,#7c5cff,#5b2bd6);box-shadow:0 0 0 3px rgba(255,255,255,.5);cursor:pointer}
+
+@media (max-width:520px){
+  .icon{width:40px;height:40px;font-size:17px}
+  .btn{padding:13px 22px}
+  .btn.xl{padding:16px 40px}
+  .choice{min-height:126px}
+  .choice .ico{font-size:36px}
+  .letters{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="topbar">
+  <button class="icon" id="btnMusic" title="Music">🎵</button>
+  <button class="icon" id="btnSfx" title="Sound">🔊</button>
+  <button class="icon" id="btnSettings" title="Settings">⚙️</button>
+  <button class="icon" id="btnFull" title="Fullscreen">⛶</button>
+</div>
+<button class="icon" id="btnPause" title="Pause">⏸</button>
+
+<main id="ui">
+
+  <!-- ===== TITLE ===== -->
+  <section class="screen active" id="s-title">
+    <div class="wrap">
+      <div class="logo">
+        <h1>Bubble Pop!</h1>
+        <p>Pop the bubbles • Learn the letters</p>
+      </div>
+      <button class="btn xl pink" data-go="s-mode">▶ PLAY</button>
+      <div class="row">
+        <button class="btn ghost" id="quickBtn">⚡ Quick Play</button>
+        <button class="btn ghost" data-go="s-library">📚 Library</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MODE ===== -->
+  <section class="screen" id="s-mode">
+    <div class="wrap">
+      <h2 class="q">Who is playing?</h2>
+      <div class="choices">
+        <button class="choice" data-mode="single">
+          <span class="ico">🧍</span><span class="t">Single Player</span><span class="s">Just me!</span>
+        </button>
+        <button class="choice" data-mode="vs">
+          <span class="ico">⚔️</span><span class="t">VS Mode</span><span class="s">2 players · split screen</span>
+        </button>
+      </div>
+      <button class="btn ghost" data-go="s-title">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== SUBJECT ===== -->
+  <section class="screen" id="s-subject">
+    <div class="wrap">
+      <h2 class="q">What shall we pop?</h2>
+      <div class="choices">
+        <button class="choice" data-subject="letters">
+          <span class="ico">🔤</span><span class="t">Letters</span><span class="s">A B C … Z</span>
+        </button>
+        <button class="choice" data-subject="words">
+          <span class="ico">📚</span><span class="t">Words</span><span class="s">Fun word folders</span>
+        </button>
+      </div>
+      <button class="btn ghost" data-go="s-mode">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== LETTERS ===== -->
+  <section class="screen" id="s-letters">
+    <div class="wrap wide">
+      <h2 class="q">Pick your letters</h2>
+      <p class="hint">Tap as many as you like</p>
+      <div class="quickrow">
+        <button class="pill" data-lq="all">All</button>
+        <button class="pill" data-lq="vowels">Vowels</button>
+        <button class="pill" data-lq="random">Random 5</button>
+        <button class="pill" data-lq="clear">Clear</button>
+      </div>
+      <div class="letters" id="letterGrid"></div>
+      <div class="row">
+        <button class="btn ghost" data-go="s-subject">← Back</button>
+        <button class="btn pink" id="lettersNext" disabled>Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WORDS ===== -->
+  <section class="screen" id="s-words">
+    <div class="wrap wide">
+      <h2 class="q">Choose a folder</h2>
+      <div class="folders" id="folderGrid"></div>
+      <button class="btn ghost" data-go="s-subject">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== OPTIONS ===== -->
+  <section class="screen" id="s-options">
+    <div class="wrap">
+      <h2 class="q">Game Options</h2>
+      <div class="optgroup" id="grpCase">
+        <div class="optlabel">Letters look</div>
+        <div class="seg" data-seg="caseMode">
+          <button data-v="big">BIG&nbsp; A</button>
+          <button data-v="small">small&nbsp; a</button>
+          <button data-v="both">Both&nbsp; Aa</button>
+        </div>
+      </div>
+      <div class="optgroup">
+        <div class="optlabel">Bubble movement</div>
+        <div class="seg" data-seg="style">
+          <button data-v="float">🌊 Floating</button>
+          <button data-v="rising">⬆️ Rising</button>
+        </div>
+      </div>
+      <div class="optgroup">
+        <div class="optlabel">Level</div>
+        <div class="seg" data-seg="level">
+          <button data-v="easy">😊 Easy</button>
+          <button data-v="normal">🙂 Normal</button>
+          <button data-v="hard">😤 Hard</button>
+        </div>
+      </div>
+      <div class="optgroup">
+        <div class="optlabel">Distraction bubbles</div>
+        <div class="seg" data-seg="distractions">
+          <button data-v="on">✅ On</button>
+          <button data-v="off">🚫 Off</button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="optBack">← Back</button>
+        <button class="btn pink" data-go="s-setup">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SETUP ===== -->
+  <section class="screen" id="s-setup">
+    <div class="wrap">
+      <h2 class="q">How many bubbles?</h2>
+      <div class="seg" data-seg="targetCount">
+        <button data-v="10">10</button>
+        <button data-v="20">20</button>
+        <button data-v="30">30</button>
+        <button data-v="40">40</button>
+        <button data-v="50">50</button>
+        <button data-v="custom">Custom</button>
+      </div>
+      <input id="customCount" class="numinput" type="number" min="5" max="200" value="25" style="display:none">
+      <h2 class="q">Time limit</h2>
+      <div class="seg" data-seg="timeLimit">
+        <button data-v="0">∞ None</button>
+        <button data-v="30">30s</button>
+        <button data-v="60">60s</button>
+        <button data-v="90">90s</button>
+        <button data-v="120">120s</button>
+      </div>
+      <button class="btn xl pink" id="startBtn">🚀 START!</button>
+      <button class="btn ghost" data-go="s-options">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== PAUSE ===== -->
+  <section class="screen" id="s-pause">
+    <div class="wrap">
+      <h2 class="q">Paused</h2>
+      <button class="btn xl pink" id="resumeBtn">▶ Resume</button>
+      <div class="row">
+        <button class="btn ghost" id="pauseRestart">🔄 Restart</button>
+        <button class="btn ghost" id="pauseHome">🏠 Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section class="screen" id="s-result">
+    <div class="wrap">
+      <div class="stars" id="stars">⭐⭐⭐</div>
+      <h2 class="q" id="resultTitle">Well done!</h2>
+      <div class="stats" id="resultStats"></div>
+      <div class="row">
+        <button class="btn pink" id="againBtn">🔄 Play Again</button>
+        <button class="btn ghost" id="homeBtn">🏠 Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LIBRARY ===== -->
+  <section class="screen" id="s-library">
+    <div class="wrap wide">
+      <h2 class="q">Game Library</h2>
+      <div class="liblist" id="libList"></div>
+      <button class="btn ghost" data-go="s-title">← Back</button>
+    </div>
+  </section>
+
+  <!-- ===== SETTINGS ===== -->
+  <section class="screen" id="s-settings">
+    <div class="wrap">
+      <h2 class="q">Settings</h2>
+      <div class="slider">
+        <label>Music volume</label>
+        <input type="range" id="musicVol" min="0" max="100" value="28">
+      </div>
+      <div class="slider">
+        <label>Sound volume</label>
+        <input type="range" id="sfxVol" min="0" max="100" value="70">
+      </div>
+      <div class="row">
+        <button class="btn ghost" id="resetSettings">Reset</button>
+        <button class="btn pink" id="closeSettings">Done</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* =========================================================
+   BUBBLE POP!  —  single file HTML5 game
+   ========================================================= */
+(function(){
+'use strict';
+
+/* ---------------- tiny utils ---------------- */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.prototype.slice.call(document.querySelectorAll(s));
+const TAU = Math.PI * 2;
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const rand  = (a,b) => a + Math.random()*(b-a);
+const randInt = (a,b) => Math.floor(rand(a,b+1));
+const pick = a => a[(Math.random()*a.length)|0];
+const HUES = [190, 205, 225, 265, 295, 320, 345, 25, 48, 160];
+
+/* ---------------- data ---------------- */
+const FOLDERS = {
+  animals:{name:'Animals', icon:'🐶', words:['CAT','DOG','PIG','COW','HEN','FOX','BEE','OWL','ANT','BAT']},
+  fruits: {name:'Fruits',  icon:'🍎', words:['APPLE','MANGO','GRAPE','LEMON','PEACH','BERRY','MELON','PLUM','KIWI','PEAR']},
+  colors: {name:'Colors',  icon:'🎨', words:['RED','BLUE','PINK','GOLD','GRAY','CYAN','LIME','TEAL','PLUM','RUBY']},
+  numbers:{name:'Numbers', icon:'🔢', words:['ONE','TWO','SIX','TEN','FOUR','FIVE','NINE','THREE','SEVEN','EIGHT']},
+  family: {name:'Family',  icon:'👨‍👩‍👧', words:['MOM','DAD','SIS','BRO','AUNT','UNCLE','BABY','GRAN']},
+  school: {name:'School',  icon:'🎒', words:['BOOK','PEN','BAG','DESK','RULER','GLUE','CHALK','BELL','PAPER']},
+  body:   {name:'Body',    icon:'🙂', words:['HAND','FOOT','NOSE','EYE','EAR','HAIR','KNEE','ARM','CHIN']}
+};
+
+const LEVELS = {
+  easy:   {speed: 40,  size: 1.15, spawn: 0.85},
+  normal: {speed: 68,  size: 1.00, spawn: 1.10},
+  hard:   {speed: 102, size: 0.86, spawn: 1.42}
+};
+
+const POPS_PER_TARGET = 5;   // how many correct pops before the target rotates
+
+/* =========================================================
+   AUDIO ENGINE (fully synthesized – no external files)
+   ========================================================= */
+const Sound = {
+  ctx:null, master:null, musicBus:null, sfxBus:null, noise:null, ready:false,
+  musicOn:true, sfxOn:true, musicVol:0.28, sfxVol:0.70,
+
+  init(){
+    if(this.ready) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    const ctx = this.ctx = new AC();
+    this.master = ctx.createGain(); this.master.gain.value = 0.85;
+    this.master.connect(ctx.destination);
+    this.musicBus = ctx.createGain();
+    this.musicBus.gain.value = this.musicOn ? this.musicVol : 0;
+    this.musicBus.connect(this.master);
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.gain.value = this.sfxOn ? this.sfxVol : 0;
+    this.sfxBus.connect(this.master);
+    const len = Math.floor(ctx.sampleRate * 0.6);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i] = Math.random()*2-1;
+    this.noise = buf;
+    this.ready = true;
+  },
+  resume(){
+    this.init();
+    if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  setMusicVolume(v){
+    this.musicVol = v;
+    if(this.musicBus) this.musicBus.gain.value = this.musicOn ? v : 0;
+  },
+  setSfxVolume(v){
+    this.sfxVol = v;
+    if(this.sfxBus) this.sfxBus.gain.value = this.sfxOn ? v : 0;
+  },
+  toggleMusic(){
+    this.musicOn = !this.musicOn;
+    if(this.musicBus) this.musicBus.gain.value = this.musicOn ? this.musicVol : 0;
+    return this.musicOn;
+  },
+  toggleSfx(){
+    this.sfxOn = !this.sfxOn;
+    if(this.sfxBus) this.sfxBus.gain.value = this.sfxOn ? this.sfxVol : 0;
+    return this.sfxOn;
+  },
+  _env(g, t, a, d, peak){
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  },
+
+  /* ---- SFX ---- */
+  pop(pitch){
+    if(!this.ready) return;
+    pitch = pitch || 1;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = this.noise;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.3;
+    bp.frequency.setValueAtTime(2200*pitch, t);
+    bp.frequency.exponentialRampToValueAtTime(520*pitch, t+0.10);
+    const g = ctx.createGain(); this._env(g, t, 0.004, 0.10, 0.55);
+    src.connect(bp); bp.connect(g); g.connect(this.sfxBus);
+    src.start(t); src.stop(t+0.2);
+
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(720*pitch, t);
+    o.frequency.exponentialRampToValueAtTime(170*pitch, t+0.09);
+    const g2 = ctx.createGain(); this._env(g2, t, 0.004, 0.10, 0.30);
+    o.connect(g2); g2.connect(this.sfxBus); o.start(t); o.stop(t+0.2);
+  },
+  correct(step){
+    if(!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const base = [76,79,81,84,86][(step|0) % 5];
+    bell(ctx, this.sfxBus, t,       base,   0.32, 0.20);
+    bell(ctx, this.sfxBus, t+0.055, base+7, 0.28, 0.13);
+  },
+  wrong(){
+    if(!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(190, t);
+    o.frequency.exponentialRampToValueAtTime(85, t+0.26);
+    const f = ctx.createBiquadFilter(); f.type='lowpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(1300, t);
+    f.frequency.exponentialRampToValueAtTime(380, t+0.26);
+    const g = ctx.createGain(); this._env(g, t, 0.008, 0.26, 0.20);
+    o.connect(f); f.connect(g); g.connect(this.sfxBus);
+    o.start(t); o.stop(t+0.36);
+  },
+  click(){
+    if(!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.exponentialRampToValueAtTime(1500, t+0.05);
+    const g = ctx.createGain(); this._env(g, t, 0.004, 0.06, 0.13);
+    o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t+0.12);
+  },
+  escape(){
+    if(!this.ready) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(520, t);
+    o.frequency.exponentialRampToValueAtTime(180, t+0.3);
+    const g = ctx.createGain(); this._env(g, t, 0.01, 0.3, 0.12);
+    o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t+0.36);
+  },
+  celebrate(){
+    if(!this.ready) return;
+    const ctx = this.ctx, t0 = ctx.currentTime;
+    [72,76,79,84,79,84,88,91].forEach((n,i)=>{
+      bell(ctx, this.sfxBus, t0 + i*0.105, n, 0.5, 0.17);
+    });
+    [60,64,67,72].forEach(n=> pad(ctx, this.sfxBus, t0+0.95, n, 1.3, 0.05));
+  }
+};
+
+/* ---- instrument voices ---- */
+function mtof(m){ return 440 * Math.pow(2, (m-69)/12); }
+
+function bell(ctx, bus, t, midi, dur, gain){
+  const f = mtof(midi);
+  const o1 = ctx.createOscillator(); o1.type='sine'; o1.frequency.value = f;
+  const o2 = ctx.createOscillator(); o2.type='sine'; o2.frequency.value = f*2.01;
+  const g1 = ctx.createGain(), g2 = ctx.createGain();
+  g1.gain.setValueAtTime(0.0001,t);
+  g1.gain.exponentialRampToValueAtTime(gain,t+0.006);
+  g1.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(gain*0.32,t+0.006);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.55);
+  o1.connect(g1); o2.connect(g2); g1.connect(bus); g2.connect(bus);
+  o1.start(t); o1.stop(t+dur+0.05);
+  o2.start(t); o2.stop(t+dur+0.05);
+}
+
+function pluck(ctx, bus, t, midi, dur, gain, type){
+  const o = ctx.createOscillator(); o.type = type || 'triangle';
+  o.frequency.value = mtof(midi);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(gain,t+0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 2800;
+  o.connect(g); g.connect(f); f.connect(bus);
+  o.start(t); o.stop(t+dur+0.04);
+}
+
+function pad(ctx, bus, t, midi, dur, gain){
+  const f0 = mtof(midi);
+  const o1 = ctx.createOscillator(); o1.type='triangle'; o1.frequency.value = f0;
+  const o2 = ctx.createOscillator(); o2.type='sine';     o2.frequency.value = f0*1.004;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(gain, t+dur*0.32);
+  g.gain.linearRampToValueAtTime(0.0001, t+dur);
+  const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 1500;
+  o1.connect(g); o2.connect(g); g.connect(f); f.connect(bus);
+  o1.start(t); o1.stop(t+dur+0.06);
+  o2.start(t); o2.stop(t+dur+0.06);
+}
+
+function bassVoice(ctx, bus, t, midi, dur, gain){
+  const f0 = mtof(midi);
+  const o1 = ctx.createOscillator(); o1.type='sine';   o1.frequency.value = f0;
+  const o2 = ctx.createOscillator(); o2.type='square'; o2.frequency.value = f0;
+  const g1 = ctx.createGain(), g2 = ctx.createGain();
+  g1.gain.setValueAtTime(0.0001,t);
+  g1.gain.exponentialRampToValueAtTime(gain,t+0.012);
+  g1.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(gain*0.11,t+0.012);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+dur*0.45);
+  const f = ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value = 420;
+  o1.connect(g1); o2.connect(g2); g2.connect(f);
+  g1.connect(bus); f.connect(bus);
+  o1.start(t); o1.stop(t+dur+0.05);
+  o2.start(t); o2.stop(t+dur+0.05);
+}
+
+function hatVoice(ctx, bus, t, gain){
+  const s = ctx.createBufferSource(); s.buffer = Sound.noise;
+  const f = ctx.createBiquadFilter(); f.type='highpass'; f.frequency.value = 7200;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(gain, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+0.05);
+  s.connect(f); f.connect(g); g.connect(bus);
+  s.start(t); s.stop(t+0.09);
+}
+
+/* ---- music tracks ---- */
+const TRACKS = {
+  title: {
+    bpm: 82,
+    chords: [[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]],
+    roots:  [48,45,41,43],
+    bass:   [0,-1,-1,-1,-1,-1,-1,-1, 0,-1,-1,-1, 7,-1,-1,-1],
+    melody: [
+      72,-1,76,-1, 79,-1,76,-1, 74,-1,72,-1, 69,-1,-1,-1,
+      69,-1,72,-1, 76,-1,74,-1, 72,-1,69,-1, 67,-1,-1,-1,
+      65,-1,69,-1, 72,-1,76,-1, 74,-1,72,-1, 69,-1,-1,-1,
+      67,-1,71,-1, 74,-1,72,-1, 71,-1,69,-1, 72,-1,-1,-1
+    ],
+    lead: 'triangle', leadGain: 0.085, hat: true
+  },
+  game: {
+    bpm: 122,
+    chords: [[60,64,67],[57,60,64],[53,57,60],[55,59,62]],
+    roots:  [48,45,41,43],
+    bass:   [0,-1,-1,-1, 0,-1,7,-1, 0,-1,-1,-1, 0,-1,7,-1],
+    melody: [
+      72,-1,72,76, -1,79,-1,76, 74,-1,-1,72, -1,69,-1,-1,
+      69,-1,72,76, -1,79,-1,81, 79,-1,76,-1, 74,-1,-1,-1,
+      72,-1,72,76, -1,79,-1,76, 74,-1,72,-1, 69,-1,67,-1,
+      69,-1,72,74, -1,76,-1,79, 76,-1,74,-1, 72,-1,-1,-1
+    ],
+    lead: 'triangle', leadGain: 0.075, hat: true
+  }
+};
+
+const Music = {
+  name:null, step:0, next:0, timer:null, playing:false,
+  start(name){
+    if(!Sound.ready) return;
+    if(this.playing && this.name === name) return;
+    this.stop();
+    this.name = name; this.step = 0; this.playing = true;
+    this.next = Sound.ctx.currentTime + 0.12;
+    this.timer = setInterval(()=>this.tick(), 30);
+  },
+  stop(){
+    this.playing = false; this.name = null;
+    if(this.timer){ clearInterval(this.timer); this.timer = null; }
+  },
+  tick(){
+    if(!this.playing || !Sound.ready) return;
+    const tr = TRACKS[this.name];
+    if(!tr) return;
+    const stepDur = 60 / tr.bpm / 4;
+    const now = Sound.ctx.currentTime;
+    let guard = 0;
+    while(this.next < now + 0.25 && guard++ < 64){
+      this.playStep(this.step, this.next, tr, stepDur);
+      this.step++; this.next += stepDur;
+    }
+  },
+  playStep(i, t, tr, stepDur){
+    const ctx = Sound.ctx, bus = Sound.musicBus;
+    if(!ctx) return;
+    const bar = Math.floor(i/16);
+    const s = i % 16;
+    const chord = tr.chords[bar % tr.chords.length];
+    const root  = tr.roots[bar % tr.roots.length];
+
+    if(s === 0){
+      for(let k=0;k<chord.length;k++) pad(ctx, bus, t, chord[k], stepDur*15, 0.035);
+    }
+    const bo = tr.bass[s];
+    if(bo >= 0) bassVoice(ctx, bus, t, root + bo, stepDur*1.7, 0.10);
+
+    const m = tr.melody[i % tr.melody.length];
+    if(m > 0) pluck(ctx, bus, t, m, stepDur*2.2, tr.leadGain, tr.lead);
+
+    if(tr.hat && (s % 2 === 1)) hatVoice(ctx, bus, t, 0.022);
+  }
+};
+
+/* =========================================================
+   CANVAS / RENDER SETUP
+   ========================================================= */
+const canvas = $('#cv');
+const ctx = canvas.getContext('2d');
+let CW = window.innerWidth, CH = window.innerHeight, DPR = 1;
+let bgCanvas = null;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  CW = window.innerWidth;
+  CH = window.innerHeight;
+  canvas.width  = Math.floor(CW * DPR);
+  canvas.height = Math.floor(CH * DPR);
+  canvas.style.width  = CW + 'px';
+  canvas.style.height = CH + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildBackground();
+  relayoutFields();
+  initAmbient();
+}
+
+function buildBackground(){
+  bgCanvas = document.createElement('canvas');
+  bgCanvas.width  = Math.floor(CW * DPR);
+  bgCanvas.height = Math.floor(CH * DPR);
+  const c = bgCanvas.getContext('2d');
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const g = c.createLinearGradient(0, 0, CW*0.35, CH);
+  g.addColorStop(0,    '#1a0b3d');
+  g.addColorStop(0.42, '#2c1268');
+  g.addColorStop(0.72, '#123a7a');
+  g.addColorStop(1,    '#062a52');
+  c.fillStyle = g;
+  c.fillRect(0, 0, CW, CH);
+
+  // soft bokeh glows
+  const blobs = [
+    {x:0.15,y:0.12,r:0.55,h:280,a:0.22},
+    {x:0.85,y:0.18,r:0.45,h:195,a:0.18},
+    {x:0.25,y:0.85,r:0.55,h:320,a:0.16},
+    {x:0.9, y:0.8, r:0.5, h:190,a:0.16},
+    {x:0.5, y:0.5, r:0.7, h:250,a:0.10}
+  ];
+  const M = Math.max(CW, CH);
+  blobs.forEach(b=>{
+    const rg = c.createRadialGradient(b.x*CW, b.y*CH, 0, b.x*CW, b.y*CH, b.r*M);
+    rg.addColorStop(0, 'hsla('+b.h+',95%,62%,'+b.a+')');
+    rg.addColorStop(1, 'hsla('+b.h+',95%,62%,0)');
+    c.fillStyle = rg;
+    c.beginPath(); c.arc(b.x*CW, b.y*CH, b.r*M, 0, TAU); c.fill();
+  });
+
+  // subtle vignette
+  const vg = c.createRadialGradient(CW/2, CH/2, Math.min(CW,CH)*0.3, CW/2, CH/2, Math.max(CW,CH)*0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+  c.fillStyle = vg;
+  c.fillRect(0, 0, CW, CH);
+}
+
+/* =========================================================
+   DRAWING HELPERS
+   ========================================================= */
+function roundRect(c, x, y, w, h, r){
+  r = Math.min(r, w/2, h/2);
+  c.beginPath();
+  c.moveTo(x+r, y);
+  c.arcTo(x+w, y,   x+w, y+h, r);
+  c.arcTo(x+w, y+h, x,   y+h, r);
+  c.arcTo(x,   y+h, x,   y,   r);
+  c.arcTo(x,   y,   x+w, y,   r);
+  c.closePath();
+}
+
+function drawBubble(c, b){
+  const r = b.r;
+  c.save();
+  c.translate(b.x, b.y);
+  const wob = Math.sin(b.t*2.2 + b.ph) * 0.035;
+  c.scale(1 + wob, 1 - wob);
+
+  if(b.dead){
+    const k = clamp(b.deadT / 0.2, 0, 1);
+    c.globalAlpha = 1 - k;
+    c.scale(1 + k*0.7, 1 + k*0.7);
+  }
+
+  const hue = b.hue, hue2 = b.hue2;
+
+  // outer glow
+  c.shadowColor = 'hsla(' + hue + ',100%,70%,0.6)';
+  c.shadowBlur  = r * 0.75;
+
+  // body
+  const g = c.createRadialGradient(-r*0.34, -r*0.40, r*0.05, 0, 0, r);
+  g.addColorStop(0,    'rgba(255,255,255,0.62)');
+  g.addColorStop(0.30, 'hsla(' + hue + ',95%,80%,0.30)');
+  g.addColorStop(0.74, 'hsla(' + hue2 + ',95%,62%,0.45)');
+  g.addColorStop(1,    'hsla(' + hue2 + ',100%,82%,0.82)');
+  c.beginPath(); c.arc(0, 0, r, 0, TAU);
+  c.fillStyle = g;
+  c.fill();
+  c.shadowBlur = 0;
+
+  // iridescent rim
+  const rim = c.createLinearGradient(-r, -r, r, r);
+  rim.addColorStop(0,   'rgba(255,255,255,0.95)');
+  rim.addColorStop(0.32,'hsla(' + hue + ',100%,88%,0.9)');
+  rim.addColorStop(0.64,'hsla(' + hue2 + ',100%,82%,0.9)');
+  rim.addColorStop(1,   'rgba(255,255,255,0.82)');
+  c.lineWidth = Math.max(1.6, r*0.055);
+  c.strokeStyle = rim;
+  c.stroke();
+
+  // inner rim
+  c.beginPath(); c.arc(0, 0, r*0.87, 0, TAU);
+  c.lineWidth = Math.max(1, r*0.022);
+  c.strokeStyle = 'rgba(255,255,255,0.30)';
+  c.stroke();
+
+  // main specular highlight
+  const hg = c.createRadialGradient(-r*0.36, -r*0.42, 0, -r*0.36, -r*0.42, r*0.34);
+  hg.addColorStop(0, 'rgba(255,255,255,0.98)');
+  hg.addColorStop(1, 'rgba(255,255,255,0)');
+  c.beginPath();
+  c.ellipse(-r*0.34, -r*0.40, r*0.30, r*0.20, -0.6, 0, TAU);
+  c.fillStyle = hg;
+  c.fill();
+
+  // small bottom-right glint
+  c.beginPath();
+  c.arc(r*0.44, r*0.42, r*0.10, 0, TAU);
+  c.fillStyle = 'rgba(255,255,255,0.45)';
+  c.fill();
+
+  // letter / word
+  if(!b.dead && b.text){
+    const fs = r * b.fontScale;
+    c.font = '800 ' + fs + "px 'Baloo 2','Trebuchet MS',sans-serif";
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineJoin = 'round';
+    c.lineWidth = Math.max(2, fs*0.18);
+    c.strokeStyle = 'rgba(22,12,60,0.62)';
+    c.strokeText(b.text, 0, fs*0.045);
+    c.fillStyle = '#ffffff';
+    c.fillText(b.text, 0, fs*0.045);
+  }
+  c.restore();
+}
+
+function drawStar(c, x, y, r, rot, color){
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.beginPath();
+  c.moveTo(0, -r);
+  c.quadraticCurveTo(0, 0, r, 0);
+  c.quadraticCurveTo(0, 0, 0, r);
+  c.quadraticCurveTo(0, 0, -r, 0);
+  c.quadraticCurveTo(0, 0, 0, -r);
+  c.closePath();
+  c.fillStyle = color;
+  c.fill();
+  c.restore();
+}
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+const G = {
+  state: 'menu',            // menu | playing | paused | over
+  config: null,
+  fields: [],
+  confetti: [],
+  ripples: [],
+  timeLeft: 0,
+  reason: null,
+  winner: null
+};
+
+const W = {                 // wizard settings
+  vs:false,
+  subject:'letters',
+  letters:['A','B','C'],
+  folder:'animals',
+  caseMode:'big',
+  style:'float',
+  level:'normal',
+  distractions:true,
+  targetCount:20,
+  timeLimit:0
+};
+
+/* =========================================================
+   FIELD (one play area – used for single and VS)
+   ========================================================= */
+function Field(bounds, opts, idx){
+  this.idx = idx;
+  this.b = bounds;
+  this.opts = opts;
+  this.bubbles = [];
+  this.parts = [];
+  this.flyers = [];
+  this.progress = 0;
+  this.score = 0;
+  this.combo = 0;
+  this.wrong = 0;
+  this.ti = 0;
+  this.tPops = 0;
+  this.spawnAcc = 0;
+  this.finished = false;
+  this.flash = 0;
+  this.shake = 0;
+  this.target = '';
+  this.display = '';
+  this.layout();
+  this.setTarget();
+}
+Field.prototype.goal = function(){ return this.opts.targetCount; };
+
+Field.prototype.layout = function(){
+  const b = this.b;
+  this.play = { x: b.x + 10, y: b.y + 106, w: Math.max(60, b.w - 20), h: Math.max(80, b.h - 118) };
+};
+
+Field.prototype.setTarget = function(){
+  const o = this.opts;
+  if(o.subject === 'letters'){
+    const L = o.letters[this.ti % o.letters.length];
+    this.target = L.toUpperCase();
+    this.display = (o.caseMode === 'small') ? L.toLowerCase()
+                 : (o.caseMode === 'both')  ? L.toUpperCase() + ' ' + L.toLowerCase()
+                 : L.toUpperCase();
+  } else {
+    const list = FOLDERS[o.folder].words;
+    this.target = list[this.ti % list.length];
+    this.display = this.target;
+  }
+  // gently retire bubbles that no longer match the new target
+  for(let i=0;i<this.bubbles.length;i++){
+    const b = this.bubbles[i];
+    if(!b.dead && b.isTarget && !this.matches(b.text)){
+      b.isTarget = false;
+      b.dead = true; b.deadT = 0;
+    }
+  }
+};
+
+Field.prototype.matches = function(text){
+  if(this.opts.subject === 'letters') return text.toUpperCase() === this.target;
+  return text === this.target;
+};
+
+Field.prototype.randomText = function(isTarget){
+  const o = this.opts;
+  if(o.subject === 'letters'){
+    let L;
+    if(isTarget){
+      L = this.target;
+    } else {
+      const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      let pool = [];
+      for(let i=0;i<AZ.length;i++) if(AZ[i] !== this.target) pool.push(AZ[i]);
+      L = pick(pool);
+    }
+    if(o.caseMode === 'small') return L.toLowerCase();
+    if(o.caseMode === 'big')   return L.toUpperCase();
+    return Math.random() < 0.5 ? L.toUpperCase() : L.toLowerCase();
+  } else {
+    const words = FOLDERS[o.folder].words;
+    if(isTarget) return this.target;
+    const pool = words.filter(w => w !== this.target);
+    return pool.length ? pick(pool) : this.target;
+  }
+};
+
+Field.prototype.spawn = function(){
+  const o = this.opts, L = LEVELS[o.level], p = this.play;
+
+  let tgts = 0;
+  for(let i=0;i<this.bubbles.length;i++) if(this.bubbles[i].isTarget && !this.bubbles[i].dead) tgts++;
+
+  let isTarget;
+  if(!o.distractions)      isTarget = true;
+  else if(tgts < 2)        isTarget = true;
+  else if(tgts > 4)        isTarget = false;
+  else                     isTarget = Math.random() < 0.42;
+
+  const text = this.randomText(isTarget);
+  const n = text.length;
+
+  const base = clamp(Math.min(p.w, p.h) * 0.085, 24, 52) * L.size;
+  let mult = n<=1 ? 1 : n<=2 ? 1.10 : n<=3 ? 1.30 : n<=5 ? 1.52 : 1.78;
+  let r = base * mult;
+  r = Math.min(r, p.w*0.30, p.h*0.22);
+  r = Math.max(r, 16);
+
+  const fs = n<=1 ? 0.92 : n<=2 ? 0.68 : n<=3 ? 0.54 : n<=5 ? 0.42 : 0.34;
+  const hue = pick(HUES);
+
+  const b = {
+    x:0, y:0, vx:0, vy:0, r:r,
+    text: text, isTarget: isTarget, fontScale: fs,
+    hue: hue, hue2: (hue + rand(-55,55) + 360) % 360,
+    t: Math.random()*10, ph: Math.random()*TAU, wob: rand(0.4,1.2),
+    dead:false, deadT:0
+  };
+
+  const xmin = p.x + r, xmax = Math.max(xmin, p.x + p.w - r);
+  const ymin = p.y + r, ymax = Math.max(ymin, p.y + p.h - r);
+
+  if(o.style === 'rising'){
+    b.x = rand(xmin, xmax);
+    b.y = p.y + p.h + r + rand(0, 70);
+    b.vy = -L.speed * rand(0.55, 0.9);
+    b.vx = rand(-14, 14);
+  } else {
+    let ok = false;
+    for(let k=0; k<14 && !ok; k++){
+      b.x = rand(xmin, xmax);
+      b.y = rand(ymin, ymax);
+      ok = true;
+      for(let j=0;j<this.bubbles.length;j++){
+        const o2 = this.bubbles[j];
+        if(o2.dead) continue;
+        const dx = o2.x - b.x, dy = o2.y - b.y;
+        if(Math.sqrt(dx*dx+dy*dy) < (o2.r + r) * 0.92){ ok = false; break; }
+      }
+    }
+    const a = Math.random() * TAU;
+    const sp = L.speed * rand(0.4, 1.0);
+    b.vx = Math.cos(a) * sp;
+    b.vy = Math.sin(a) * sp;
+  }
+  this.bubbles.push(b);
+};
+
+Field.prototype.hit = function(px, py){
+  for(let i=this.bubbles.length-1; i>=0; i--){
+    const b = this.bubbles[i];
+    if(b.dead) continue;
+    const dx = px - b.x, dy = py - b.y;
+    if(dx*dx + dy*dy <= b.r*b.r){
+      this.popBubble(b);
+      return true;
+    }
+  }
+  return false;
+};
+
+Field.prototype.popBubble = function(b){
+  b.dead = true; b.deadT = 0;
+
+  burst(this, b.x, b.y, b.r, b.hue, b.hue2, b.isTarget);
+
+  if(b.isTarget){
+    this.combo++;
+    this.score += 10 + Math.min(this.combo, 10) * 2;
+    this.progress++;
+    this.tPops++;
+    this.flash = 1;
+
+    Sound.pop(1 + Math.min(this.combo, 8) * 0.045);
+    Sound.correct(this.combo - 1);
+
+    this.flyers.push({
+      sx: b.x, sy: b.y, x: b.x, y: b.y,
+      tx: this.b.x + this.b.w/2, ty: this.b.y + 58,
+      t: 0, dur: 0.52,
+      text: b.text, hue: b.hue, r: Math.min(b.r, 26)
+    });
+
+    if(this.tPops >= POPS_PER_TARGET){
+      this.tPops = 0;
+      this.ti++;
+      this.setTarget();
+      this.flash = 1.4;
+    }
+  } else {
+    this.combo = 0;
+    this.wrong++;
+    this.score = Math.max(0, this.score - 5);
+    this.shake = 1;
+    Sound.pop(0.78);
+    Sound.wrong();
+  }
+};
+
+Field.prototype.update = function(dt){
+  const o = this.opts, L = LEVELS[o.level], p = this.play;
+
+  /* --- spawning --- */
+  if(!this.finished){
+    const area = p.w * p.h;
+    const maxB = clamp(Math.round(area / 26000), 3, o.vs ? 9 : 15);
+    this.spawnAcc += dt;
+    const iv = 0.5 / L.spawn;
+    if(this.bubbles.length < maxB && this.spawnAcc >= iv){
+      this.spawnAcc = 0;
+      this.spawn();
+    }
+  }
+
+  /* --- bubbles --- */
+  for(let i=this.bubbles.length-1; i>=0; i--){
+    const b = this.bubbles[i];
+    b.t += dt;
+    if(b.dead){
+      b.deadT += dt;
+      if(b.deadT > 0.22) this.bubbles.splice(i,1);
+      continue;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.x += Math.sin(b.t*2.5 + b.ph) * 16 * dt * b.wob;
+
+    if(o.style === 'rising'){
+      if(b.x - b.r < p.x){ b.x = p.x + b.r; b.vx = Math.abs(b.vx); }
+      if(b.x + b.r > p.x + p.w){ b.x = p.x + p.w - b.r; b.vx = -Math.abs(b.vx); }
+      if(b.y + b.r < p.y){
+        this.bubbles.splice(i,1);
+        if(b.isTarget){
+          this.combo = 0;
+          Sound.escape();
+        }
+        continue;
+      }
+    } else {
+      if(b.x - b.r < p.x){ b.x = p.x + b.r; b.vx = Math.abs(b.vx); }
+      if(b.x + b.r > p.x + p.w){ b.x = p.x + p.w - b.r; b.vx = -Math.abs(b.vx); }
+      if(b.y - b.r < p.y){ b.y = p.y + b.r; b.vy = Math.abs(b.vy); }
+      if(b.y + b.r > p.y + p.h){ b.y = p.y + p.h - b.r; b.vy = -Math.abs(b.vy); }
+    }
+  }
+
+  /* --- particles --- */
+  for(let i=this.parts.length-1; i>=0; i--){
+    const q = this.parts[i];
+    q.life += dt;
+    if(q.life >= q.max){ this.parts.splice(i,1); continue; }
+    if(q.type === 'ring') continue;
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    q.vy += 520 * dt;
+    q.vx *= 0.975;
+    q.vy *= 0.985;
+    q.rot += q.vr * dt;
+  }
+
+  /* --- flyers --- */
+  for(let i=this.flyers.length-1; i>=0; i--){
+    const f = this.flyers[i];
+    f.t += dt;
+    if(f.t >= f.dur){ this.flyers.splice(i,1); continue; }
+    const k = f.t / f.dur;
+    const e = 1 - Math.pow(1-k, 3);
+    const cxp = (f.sx + f.tx)/2;
+    const cyp = Math.min(f.sy, f.ty) - 90;
+    const m = 1 - e;
+    f.x = m*m*f.sx + 2*m*e*cxp + e*e*f.tx;
+    f.y = m*m*f.sy + 2*m*e*cyp + e*e*f.ty;
+    f.r = (1 - 0.55*e) * Math.min(f.r, 26);
+  }
+
+  if(this.flash > 0) this.flash -= dt * 2.6;
+  if(this.shake > 0) this.shake -= dt * 3.4;
+};
+
+Field.prototype.draw = function(c){
+  const p = this.play;
+
+  /* panel for VS */
+  if(this.opts.vs){
+    c.save();
+    c.strokeStyle = 'rgba(255,255,255,0.10)';
+    c.lineWidth = 2;
+    roundRect(c, p.x-2, p.y-2, p.w+4, p.h+4, 22);
+    c.stroke();
+    c.restore();
+  }
+
+  /* shake offset */
+  let ox = 0, oy = 0;
+  if(this.shake > 0){
+    const s = this.shake * 8;
+    ox = rand(-s, s); oy = rand(-s, s);
+  }
+  c.save();
+  c.translate(ox, oy);
+
+  for(let i=0;i<this.bubbles.length;i++) drawBubble(c, this.bubbles[i]);
+
+  /* particles */
+  for(let i=0;i<this.parts.length;i++){
+    const q = this.parts[i];
+    const k = q.life / q.max;
+    const a = 1 - k;
+    if(q.type === 'ring'){
+      const rr = q.r0 + (q.r1 - q.r0) * k;
+      c.beginPath(); c.arc(q.x, q.y, rr, 0, TAU);
+      c.lineWidth = Math.max(1, 5*(1-k));
+      c.strokeStyle = 'hsla(' + q.hue + ',100%,80%,' + (a*0.85) + ')';
+      c.stroke();
+    } else if(q.type === 'spark'){
+      drawStar(c, q.x, q.y, q.r*(1-k*0.4), q.rot, 'hsla(' + q.hue + ',100%,' + (75+k*15) + '%,' + a + ')');
+    } else {
+      c.beginPath();
+      c.arc(q.x, q.y, q.r*(1-k*0.5), 0, TAU);
+      c.fillStyle = 'hsla(' + q.hue + ',100%,85%,' + (a*0.8) + ')';
+      c.fill();
+    }
+  }
+
+  /* flyers */
+  for(let i=0;i<this.flyers.length;i++){
+    const f = this.flyers[i];
+    c.save();
+    c.globalAlpha = 1 - Math.max(0, (f.t/f.dur - 0.72)) / 0.28;
+    const g = c.createRadialGradient(f.x - f.r*0.3, f.y - f.r*0.35, 0, f.x, f.y, f.r);
+    g.addColorStop(0, 'rgba(255,255,255,0.95)');
+    g.addColorStop(1, 'hsla(' + f.hue + ',100%,72%,0.75)');
+    c.beginPath(); c.arc(f.x, f.y, f.r, 0, TAU);
+    c.fillStyle = g; c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = 'rgba(255,255,255,0.85)';
+    c.stroke();
+    c.font = '800 ' + (f.r*0.95) + "px 'Baloo 2','Trebuchet MS',sans-serif";
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 3; c.strokeStyle = 'rgba(22,12,60,0.6)';
+    c.strokeText(f.text, f.x, f.y + f.r*0.05);
+    c.fillStyle = '#fff';
+    c.fillText(f.text, f.x, f.y + f.r*0.05);
+    c.restore();
+  }
+
+  c.restore();
+
+  this.drawHUD(c);
+};
+
+Field.prototype.drawHUD = function(c){
+  const b = this.b;
+  const cw = Math.min(b.w - 26, 310);
+  const ch = 92;
+  const cx = b.x + b.w/2;
+  const x = cx - cw/2;
+  const y = b.y + 12;
+
+  c.save();
+
+  /* card */
+  c.shadowColor = 'rgba(0,0,0,0.4)';
+  c.shadowBlur = 20; c.shadowOffsetY = 7;
+  roundRect(c, x, y, cw, ch, 22);
+  c.fillStyle = 'rgba(18,10,46,0.48)';
+  c.fill();
+  c.restore();
+
+  c.save();
+  roundRect(c, x, y, cw, ch, 22);
+  c.strokeStyle = 'rgba(255,255,255,0.22)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.restore();
+
+  /* FIND label */
+  c.save();
+  c.font = "700 11px 'Baloo 2','Trebuchet MS',sans-serif";
+  c.fillStyle = 'rgba(255,255,255,0.55)';
+  c.textAlign = 'left';
+  c.textBaseline = 'middle';
+  c.fillText('FIND', x + 16, y + 20);
+
+  /* score */
+  c.textAlign = 'right';
+  c.font = "800 15px 'Baloo 2','Trebuchet MS',sans-serif";
+  c.fillStyle = 'rgba(255,255,255,0.92)';
+  c.fillText('★ ' + this.score, x + cw - 16, y + 20);
+
+  /* target text (auto fit) */
+  let fs = this.opts.subject === 'letters' ? 34 : 26;
+  const maxW = cw * 0.72;
+  c.font = "800 " + fs + "px 'Baloo 2','Trebuchet MS',sans-serif";
+  let tw = c.measureText(this.display).width;
+  if(tw > maxW){
+    fs = Math.max(13, fs * (maxW / tw));
+    c.font = "800 " + fs + "px 'Baloo 2','Trebuchet MS',sans-serif";
+  }
+  c.textAlign = 'center';
+  const glow = 0.5 + 0.5 * Math.sin(performance.now()/380);
+  c.shadowColor = 'rgba(140,220,255,' + (0.45 + glow*0.4) + ')';
+  c.shadowBlur = 16 + this.flash * 22;
+  c.fillStyle = '#ffffff';
+  c.fillText(this.display, cx, y + 50);
+  c.shadowBlur = 0;
+
+  /* progress bar */
+  const bx = x + 16, by = y + ch - 24, bw = cw - 32, bh = 11;
+  roundRect(c, bx, by, bw, bh, bh/2);
+  c.fillStyle = 'rgba(255,255,255,0.16)';
+  c.fill();
+
+  const prog = clamp(this.progress / Math.max(1, this.goal()), 0, 1);
+  if(prog > 0.001){
+    const pg = c.createLinearGradient(bx, 0, bx + bw, 0);
+    pg.addColorStop(0, '#4be0ff');
+    pg.addColorStop(0.55, '#a06bff');
+    pg.addColorStop(1, '#ff6ec7');
+    roundRect(c, bx, by, Math.max(bh, bw*prog), bh, bh/2);
+    c.fillStyle = pg;
+    c.fill();
+  }
+  /* count text */
+  c.font = "800 10px 'Baloo 2','Trebuchet MS',sans-serif";
+  c.textAlign = 'right';
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.fillText(this.progress + '/' + this.goal(), bx + bw - 2, by - 8);
+
+  /* VS player tag */
+  if(this.opts.vs){
+    c.textAlign = 'left';
+    c.font = "800 12px 'Baloo 2','Trebuchet MS',sans-serif";
+    c.fillStyle = this.idx === 0 ? 'rgba(120,230,255,0.95)' : 'rgba(255,150,220,0.95)';
+    c.fillText('PLAYER ' + (this.idx+1), x + 16, y + ch + 14);
+  }
+  c.restore();
+};
+
+/* ---------- particle burst ---------- */
+function burst(field, x, y, r, hue, hue2, correct){
+  field.parts.push({ type:'ring', x:x, y:y, r0:r*0.55, r1:r*2.1, life:0, max:0.42, hue:hue });
+  if(correct){
+    field.parts.push({ type:'ring', x:x, y:y, r0:r*0.3, r1:r*1.3, life:0, max:0.32, hue:hue2 });
+  }
+  const n = correct ? 16 : 9;
+  for(let i=0;i<n;i++){
+    const a = Math.random()*TAU;
+    const sp = rand(90, correct ? 400 : 250);
+    field.parts.push({
+      type:'spark', x:x, y:y,
+      vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 60,
+      r: rand(2.5, correct ? 7 : 5),
+      rot: Math.random()*TAU, vr: rand(-8,8),
+      life:0, max: rand(0.45, 0.95),
+      hue: Math.random() < 0.5 ? hue : hue2
+    });
+  }
+  for(let i=0;i<8;i++){
+    const a = Math.random()*TAU;
+    const sp = rand(60, 220);
+    field.parts.push({
+      type:'dot', x:x, y:y,
+      vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 40,
+      r: rand(1.6, 4),
+      rot:0, vr:0,
+      life:0, max: rand(0.35, 0.75),
+      hue: hue2
+    });
+  }
+}
+
+/* =========================================================
+   AMBIENT BUBBLES (menus)
+   ========================================================= */
+let ambient = [];
+function initAmbient(){
+  ambient = [];
+  for(let i=0;i<14;i++){
+    const hue = pick(HUES);
+    ambient.push({
+      x: Math.random()*CW,
+      y: Math.random()*CH,
+      r: rand(16, Math.min(56, Math.min(CW,CH)*0.09)),
+      vx: rand(-10, 10),
+      vy: -rand(12, 34),
+      t: Math.random()*10,
+      ph: Math.random()*TAU,
+      hue: hue,
+      hue2: (hue + rand(-50,50)+360)%360,
+      text: pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')),
+      fontScale: 0.75,
+      dead: false, deadT: 0
+    });
+  }
+}
+function updateAmbient(dt){
+  for(let i=0;i<ambient.length;i++){
+    const b = ambient[i];
+    b.t += dt;
+    b.y += b.vy * dt;
+    b.x += Math.sin(b.t*0.8 + b.ph) * 22 * dt;
+    if(b.y + b.r < -20){
+      b.y = CH + b.r + rand(0, 120);
+      b.x = Math.random()*CW;
+    }
+  }
+}
+function drawAmbient(c){
+  for(let i=0;i<ambient.length;i++){
+    c.save();
+    c.globalAlpha = 0.55;
+    drawBubble(c, ambient[i]);
+    c.restore();
+  }
+}
+
+/* =========================================================
+   CONFETTI
+   ========================================================= */
+function spawnConfetti(n){
+  for(let i=0;i<n;i++){
+    G.confetti.push({
+      x: Math.random()*CW,
+      y: -20 - Math.random()*CH*0.7,
+      vx: rand(-50, 50),
+      vy: rand(90, 260),
+      w: rand(6, 12),
+      h: rand(9, 17),
+      rot: Math.random()*TAU,
+      vr: rand(-7, 7),
+      hue: pick(HUES),
+      life: 0
+    });
+  }
+}
+function updateConfetti(dt){
+  for(let i=G.confetti.length-1; i>=0; i--){
+    const p = G.confetti[i];
+    p.life += dt;
+    p.x += p.vx*dt;
+    p.y += p.vy*dt;
+    p.vy += 140*dt;
+    p.vx *= 0.995;
+    p.rot += p.vr*dt;
+    if(p.y > CH + 40 || p.life > 9) G.confetti.splice(i,1);
+  }
+}
+function drawConfetti(c){
+  for(let i=0;i<G.confetti.length;i++){
+    const p = G.confetti[i];
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(p.rot);
+    c.fillStyle = 'hsl(' + p.hue + ',95%,65%)';
+    c.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+    c.restore();
+  }
+}
+
+/* =========================================================
+   MAIN LOOP
+   ========================================================= */
+let lastT = 0;
+
+function loop(ts){
+  if(!lastT) lastT = ts;
+  let dt = (ts - lastT) / 1000;
+  lastT = ts;
+  if(dt > 0.06) dt = 0.06;
+
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+function update(dt){
+  /* ambient always runs when no gameplay */
+  if(G.state === 'menu' || G.state === 'over') updateAmbient(dt);
+
+  if(G.state === 'playing'){
+    if(G.config.timeLimit > 0){
+      G.timeLeft -= dt;
+      if(G.timeLeft <= 0){
+        G.timeLeft = 0;
+        endGame('time');
+      }
+    }
+  }
+
+  if(G.state === 'playing' || G.state === 'over'){
+    for(let i=0;i<G.fields.length;i++) G.fields[i].update(dt);
+
+    if(G.state === 'playing'){
+      for(let i=0;i<G.fields.length;i++){
+        if(G.fields[i].progress >= G.fields[i].goal()){
+          endGame('win', G.fields[i]);
+          break;
+        }
+      }
+    }
+  }
+
+  updateConfetti(dt);
+
+  /* tap ripples */
+  for(let i=G.ripples.length-1;i>=0;i--){
+    const r = G.ripples[i];
+    r.t += dt;
+    if(r.t > 0.45) G.ripples.splice(i,1);
+  }
+}
+
+function render(){
+  if(bgCanvas) ctx.drawImage(bgCanvas, 0, 0, CW, CH);
+  else { ctx.fillStyle = '#1a0b3d'; ctx.fillRect(0,0,CW,CH); }
+
+  if(G.state === 'menu' || G.state === 'over') drawAmbient(ctx);
+
+  for(let i=0;i<G.fields.length;i++) G.fields[i].draw(ctx);
+
+  /* VS divider */
+  if(G.config && G.config.vs && G.fields.length === 2){
+    const x = CW/2;
+    const g = ctx.createLinearGradient(0, 0, 0, CH);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.5, 'rgba(160,220,255,0.55)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save();
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(120,220,255,0.9)';
+    ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, CH); ctx.stroke();
+    ctx.restore();
+  }
+
+  /* tap ripples */
+  for(let i=0;i<G.ripples.length;i++){
+    const r = G.ripples[i];
+    const k = r.t / 0.45;
+    ctx.beginPath();
+    ctx.arc(r.x, r.y, 8 + k*46, 0, TAU);
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.5*(1-k)) + ')';
+    ctx.lineWidth = 3*(1-k) + 0.5;
+    ctx.stroke();
+  }
+
+  drawConfetti(ctx);
+
+  /* timer */
+  if(G.state === 'playing' && G.config && G.config.timeLimit > 0){
+    const t = Math.ceil(G.timeLeft);
+    ctx.save();
+    ctx.font = "800 34px 'Baloo 2','Trebuchet MS',sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const warn = G.timeLeft < 10;
+    ctx.shadowColor = warn ? 'rgba(255,80,120,0.9)' : 'rgba(120,220,255,0.7)';
+    ctx.shadowBlur = 20;
+    ctx.fillStyle = warn ? '#ff6b9d' : '#ffffff';
+    ctx.fillText(t + 's', CW/2, CH - 34);
+    ctx.restore();
+  }
+}
+
+/* =========================================================
+   GAME FLOW
+   ========================================================= */
+function showScreen(id){
+  $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+}
+
+function relayoutFields(){
+  if(!G.fields.length) return;
+  const n = G.fields.length;
+  for(let i=0;i<n;i++){
+    const f = G.fields[i];
+    f.b = (n === 1)
+      ? { x:0, y:0, w:CW, h:CH }
+      : { x: i*CW/2, y:0, w:CW/2, h:CH };
+    f.layout();
+    for(let j=0;j<f.bubbles.length;j++){
+      const b = f.bubbles[j];
+      b.x = clamp(b.x, f.play.x + b.r, Math.max(f.play.x + b.r, f.play.x + f.play.w - b.r));
+      b.y = clamp(b.y, f.play.y + b.r, Math.max(f.play.y + b.r, f.play.y + f.play.h - b.r));
+    }
+  }
+}
+
+function startGame(cfg){
+  ensureAudio();
+  cfg = Object.assign({}, cfg);
+  if(cfg.targetCount === 'custom'){
+    cfg.targetCount = clamp(parseInt($('#customCount').value, 10) || 25, 5, 200);
+  }
+  if(!cfg.letters || !cfg.letters.length) cfg.letters = ['A','B','C'];
+
+  G.config = cfg;
+  G.state = 'playing';
+  G.timeLeft = cfg.timeLimit || 0;
+  G.confetti = [];
+  G.ripples = [];
+  G.fields = [];
+  G.reason = null;
+  G.winner = null;
+
+  const opts = Object.assign({}, cfg);
+  if(cfg.vs){
+    G.fields.push(new Field({x:0, y:0, w:CW/2, h:CH}, opts, 0));
+    G.fields.push(new Field({x:CW/2, y:0, w:CW/2, h:CH}, opts, 1));
+  } else {
+    G.fields.push(new Field({x:0, y:0, w:CW, h:CH}, opts, 0));
+  }
+
+  showScreen(null);
+  $('#topbar').style.display = 'none';
+  $('#btnPause').style.display = 'flex';
+  Music.start('game');
+}
+
+function endGame(reason, winner){
+  if(G.state !== 'playing') return;
+  G.state = 'over';
+  G.reason = reason;
+  G.winner = winner || null;
+  Music.stop();
+  Sound.celebrate();
+  spawnConfetti(140);
+  $('#btnPause').style.display = 'none';
+  setTimeout(function(){ showResult(); }, 1250);
+}
+
+function showResult(){
+  let title = '';
+  let stats = '';
+
+  if(G.config.vs){
+    let w = G.winner;
+    if(!w){
+      w = (G.fields[0].progress >= G.fields[1].progress) ? G.fields[0] : G.fields[1];
+      if(G.fields[0].progress === G.fields[1].progress) w = G.fields[0];
+    }
+    title = 'Player ' + (w.idx + 1) + ' wins! 🏆';
+    stats = G.fields.map(function(f, i){
+      return '<div class="stat">P' + (i+1) + ': <b>' + f.progress + '</b>/' + f.goal() +
+             ' · <b>' + f.score + '</b> pts</div>';
+    }).join('');
+    $('#stars').style.display = 'none';
+  } else {
+    const f = G.fields[0];
+    title = (G.reason === 'win') ? 'You did it! 🎉' : "Time's up! ⏰";
+    const total = f.progress + f.wrong;
+    const acc = total ? f.progress / total : 1;
+    let stars = 1;
+    if(acc >= 0.85) stars = 3;
+    else if(acc >= 0.6) stars = 2;
+    $('#stars').style.display = 'block';
+    $('#stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    stats =
+      '<div class="stat">Popped <b>' + f.progress + '</b> / ' + f.goal() + '</div>' +
+      '<div class="stat">Score <b>' + f.score + '</b></div>' +
+      '<div class="stat">Accuracy <b>' + Math.round(acc*100) + '%</b></div>';
+  }
+
+  $('#resultTitle').textContent = title;
+  $('#resultStats').innerHTML = stats;
+  showScreen('s-result');
+  $('#topbar').style.display = 'flex';
+}
+
+function goHome(){
+  G.state = 'menu';
+  G.fields = [];
+  G.confetti = [];
+  G.ripples = [];
+  showScreen('s-title');
+  $('#topbar').style.display = 'flex';
+  $('#btnPause').style.display = 'none';
+  Music.start('title');
+}
+
+function pauseGame(){
+  if(G.state !== 'playing') return;
+  G.state = 'paused';
+  Music.stop();
+  showScreen('s-pause');
+  $('#btnPause').style.display = 'none';
+  $('#topbar').style.display = 'flex';
+}
+
+function resumeGame(){
+  if(G.state !== 'paused') return;
+  G.state = 'playing';
+  showScreen(null);
+  $('#topbar').style.display = 'none';
+  $('#btnPause').style.display = 'flex';
+  Music.start('game');
+}
+
+/* =========================================================
+   INPUT
+   ========================================================= */
+canvas.addEventListener('pointerdown', function(e){
+  ensureAudio();
+  if(G.state !== 'playing') return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  G.ripples.push({ x:x, y:y, t:0 });
+
+  for(let i=0;i<G.fields.length;i++){
+    const f = G.fields[i];
+    if(x >= f.b.x && x <= f.b.x + f.b.w && y >= f.b.y && y <= f.b.y + f.b.h){
+      if(f.hit(x, y)) break;
+    }
+  }
+}, { passive:true });
+
+/* =========================================================
+   UI WIRING
+   ========================================================= */
+let audioStarted = false;
+function ensureAudio(){
+  if(audioStarted) return;
+  audioStarted = true;
+  Sound.resume();
+  if(G.state === 'menu') Music.start('title');
+}
+document.addEventListener('pointerdown', ensureAudio, { once:false });
+
+/* --- generic screen navigation --- */
+$('#ui').addEventListener('click', function(e){
+  const btn = e.target.closest('[data-go]');
+  if(!btn) return;
+  ensureAudio();
+  Sound.click();
+  const target = btn.getAttribute('data-go');
+  if(target === 's-setup' && W.subject === 'words'){
+    // nothing special, same flow
+  }
+  showScreen(target);
+});
+
+/* --- mode --- */
+$$('[data-mode]').forEach(function(b){
+  b.addEventListener('click', function(){
+    ensureAudio(); Sound.click();
+    W.vs = (b.getAttribute('data-mode') === 'vs');
+    showScreen('s-subject');
+  });
+});
+
+/* --- subject --- */
+$$('[data-subject]').forEach(function(b){
+  b.addEventListener('click', function(){
+    ensureAudio(); Sound.click();
+    W.subject = b.getAttribute('data-subject');
+    showScreen(W.subject === 'letters' ? 's-letters' : 's-words');
+  });
+});
+
+/* --- letter grid --- */
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+(function buildLetters(){
+  const grid = $('#letterGrid');
+  AZ.forEach(function(L){
+    const b = document.createElement('button');
+    b.className = 'lbtn';
+    b.textContent = L;
+    b.dataset.l = L;
+    b.addEventListener('click', function(){
+      b.classList.toggle('sel');
+      Sound.click();
+      refreshLetterNext();
+    });
+    grid.appendChild(b);
+  });
+})();
+
+function refreshLetterNext(){
+  const n = $$('#letterGrid .lbtn.sel').length;
+  $('#lettersNext').disabled = (n === 0);
+}
+function setLetters(list){
+  $$('#letterGrid .lbtn').forEach(function(b){
+    b.classList.toggle('sel', list.indexOf(b.dataset.l) !== -1);
+  });
+  refreshLetterNext();
+}
+setLetters(['A','B','C']);
+
+$$('[data-lq]').forEach(function(b){
+  b.addEventListener('click', function(){
+    Sound.click();
+    const k = b.getAttribute('data-lq');
+    if(k === 'all') setLetters(AZ.slice());
+    else if(k === 'vowels') setLetters(['A','E','I','O','U']);
+    else if(k === 'clear') setLetters([]);
+    else if(k === 'random'){
+      const pool = AZ.slice();
+      const out = [];
+      for(let i=0;i<5;i++) out.push(pool.splice(randInt(0, pool.length-1), 1)[0]);
+      setLetters(out);
+    }
+  });
+});
+
+$('#lettersNext').addEventListener('click', function(){
+  const sel = $$('#letterGrid .lbtn.sel').map(function(b){ return b.dataset.l; });
+  if(!sel.length) return;
+  W.letters = sel;
+  Sound.click();
+  enterOptions();
+});
+
+/* --- folders --- */
+(function buildFolders(){
+  const grid = $('#folderGrid');
+  Object.keys(FOLDERS).forEach(function(k){
+    const f = FOLDERS[k];
+    const b = document.createElement('button');
+    b.className = 'folder';
+    b.innerHTML = '<span class="fi">' + f.icon + '</span>' +
+                  '<span class="fn">' + f.name + '</span>' +
+                  '<span class="fw">' + f.words.slice(0,4).join(' · ') + '</span>';
+    b.addEventListener('click', function(){
+      Sound.click();
+      W.folder = k;
+      enterOptions();
+    });
+    grid.appendChild(b);
+  });
+})();
+
+/* --- library --- */
+(function buildLibrary(){
+  const list = $('#libList');
+  let html = '<div class="libitem"><h4>🔤 Letters</h4><p>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</p></div>';
+  Object.keys(FOLDERS).forEach(function(k){
+    const f = FOLDERS[k];
+    html += '<div class="libitem"><h4>' + f.icon + ' ' + f.name + '</h4><p>' + f.words.join(' · ') + '</p></div>';
+  });
+  list.innerHTML = html;
+})();
+
+/* --- options segmented controls --- */
+$$('.seg').forEach(function(seg){
+  seg.addEventListener('click', function(e){
+    const b = e.target.closest('button');
+    if(!b) return;
+    Sound.click();
+    Array.prototype.forEach.call(seg.querySelectorAll('button'), function(x){
+      x.classList.toggle('sel', x === b);
+    });
+    const key = seg.dataset.seg;
+    let v = b.dataset.v;
+
+    if(key === 'distractions'){
+      W.distractions = (v === 'on');
+    } else if(key === 'targetCount'){
+      W.targetCount = (v === 'custom') ? 'custom' : parseInt(v, 10);
+      const inp = $('#customCount');
+      inp.style.display = (v === 'custom') ? 'block' : 'none';
+      if(v === 'custom') setTimeout(function(){ inp.focus(); }, 60);
+    } else if(key === 'timeLimit'){
+      W.timeLimit = parseInt(v, 10);
+    } else {
+      W[key] = v;
+    }
+  });
+});
+
+/* set initial selections */
+function selectSeg(segName, value){
+  const seg = document.querySelector('.seg[data-seg="' + segName + '"]');
+  if(!seg) return;
+  Array.prototype.forEach.call(seg.querySelectorAll('button'), function(b){
+    b.classList.toggle('sel', b.dataset.v === String(value));
+  });
+}
+selectSeg('caseMode', 'big');
+selectSeg('style', 'float');
+selectSeg('level', 'normal');
+selectSeg('distractions', 'on');
+selectSeg('targetCount', 20);
+selectSeg('timeLimit', 0);
+
+/* --- options back --- */
+$('#optBack').addEventListener('click', function(){
+  Sound.click();
+  showScreen(W.subject === 'letters' ? 's-letters' : 's-words');
+});
+/* hide case option for words (applied whenever the options screen is entered) */
+function enterOptions(){
+  $('#grpCase').style.display = (W.subject === 'letters') ? 'flex' : 'none';
+  showScreen('s-options');
+}
+
+/* --- start --- */
+$('#startBtn').addEventListener('click', function(){
+  ensureAudio();
+  Sound.click();
+  startGame(W);
+});
+
+/* --- quick play --- */
+$('#quickBtn').addEventListener('click', function(){
+  ensureAudio();
+  Sound.click();
+  W.vs = false;
+  W.subject = 'letters';
+  W.letters = ['A','B','C'];
+  W.caseMode = 'big';
+  W.style = 'float';
+  W.level = 'normal';
+  W.distractions = true;
+  W.targetCount = 20;
+  W.timeLimit = 0;
+  startGame(W);
+});
+
+/* --- pause / resume --- */
+$('#btnPause').addEventListener('click', function(){ Sound.click(); pauseGame(); });
+$('#resumeBtn').addEventListener('click', function(){ Sound.click(); resumeGame(); });
+$('#pauseRestart').addEventListener('click', function(){
+  Sound.click();
+  const cfg = G.config;
+  startGame(cfg);
+});
+$('#pauseHome').addEventListener('click', function(){ Sound.click(); goHome(); });
+
+/* --- result --- */
+$('#againBtn').addEventListener('click', function(){
+  Sound.click();
+  startGame(G.config);
+});
+$('#homeBtn').addEventListener('click', function(){ Sound.click(); goHome(); });
+
+/* --- top bar --- */
+$('#btnMusic').addEventListener('click', function(){
+  ensureAudio();
+  const on = Sound.toggleMusic();
+  this.classList.toggle('off', !on);
+  this.textContent = on ? '🎵' : '🔇';
+  if(on){ if(G.state === 'menu') Music.start('title'); else if(G.state==='playing') Music.start('game'); }
+  Sound.click();
+});
+$('#btnSfx').addEventListener('click', function(){
+  ensureAudio();
+  const on = Sound.toggleSfx();
+  this.classList.toggle('off', !on);
+  this.textContent = on ? '🔊' : '🔈';
+  if(on) Sound.click();
+});
+$('#btnSettings').addEventListener('click', function(){
+  ensureAudio(); Sound.click();
+  $('#musicVol').value = Math.round(Sound.musicVol * 100);
+  $('#sfxVol').value = Math.round(Sound.sfxVol * 100);
+  showScreen('s-settings');
+});
+$('#btnFull').addEventListener('click', function(){
+  Sound.click();
+  const el = document.documentElement;
+  if(!document.fullscreenElement && !document.webkitFullscreenElement){
+    if(el.requestFullscreen) el.requestFullscreen().catch(function(){});
+    else if(el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if(document.exitFullscreen) document.exitFullscreen();
+    else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+});
+
+/* --- settings --- */
+$('#musicVol').addEventListener('input', function(){
+  Sound.setMusicVolume(this.value / 100);
+});
+$('#sfxVol').addEventListener('input', function(){
+  Sound.setSfxVolume(this.value / 100);
+});
+$('#resetSettings').addEventListener('click', function(){
+  Sound.setMusicVolume(0.28);
+  Sound.setSfxVolume(0.70);
+  $('#musicVol').value = 28;
+  $('#sfxVol').value = 70;
+  Sound.click();
+});
+$('#closeSettings').addEventListener('click', function(){
+  Sound.click();
+  showScreen(G.state === 'paused' ? 's-pause' : 's-title');
+  if(G.state === 'paused') $('#topbar').style.display = 'flex';
+});
+
+/* --- custom count input --- */
+$('#customCount').addEventListener('input', function(){
+  let v = parseInt(this.value, 10);
+  if(isNaN(v)) return;
+  if(v > 200) this.value = 200;
+  if(v < 5 && this.value.length > 1) this.value = 5;
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){
+  setTimeout(resize, 220);
+});
+
+resize();
+initAmbient();
+requestAnimationFrame(loop);
+
+/* pause when tab is hidden */
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden && G.state === 'playing') pauseGame();
+});
+
+})();
+</script>
+</body>
+</html>

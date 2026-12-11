@@ -1,0 +1,2293 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#072d41">
+  <title>Treasure Hunt Memory Game · Sunken Arcade</title>
+  <style>
+/* Palette, timing, and native controls. All dimensions allow browser text zoom. */
+:root {
+  color-scheme: dark;
+  --ink: #052536;
+  --foam: #eaf6f3;
+  --muted: #b0ced1;
+  --gold: #f0ce83;
+  --flip-ms: 400ms;
+  --shake-ms: 330ms;
+  --match-ms: 550ms;
+  --display: "Treasure Serif", "Gloock", Georgia, "Liberation Serif", "Noto Serif", "Times New Roman", serif;
+  --ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: #052335; }
+body {
+  min-width: 260px; min-height: 100vh; min-height: 100svh; margin: 0;
+  color: var(--foam); font: 500 16px/1.45 var(--ui); isolation: isolate;
+}
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #fff1ad; outline-offset: 4px; }
+button, .avatar { user-select: none; -webkit-user-select: none; }
+.sprite { position: absolute; overflow: hidden; width: 0; height: 0; pointer-events: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Fixed ocean layers keep the scenery behind the interface while the page scrolls. */
+.ocean {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 49% -20%, #70b6b2 0%, #3d8f99 25%, transparent 58%),
+    radial-gradient(ellipse at 12% 29%, #1d697b 0%, transparent 57%),
+    linear-gradient(180deg, #256e82 0%, #115067 38%, #08374c 65%, #052437 86%, #031b2e 100%);
+}
+.sunbeams {
+  position: absolute; left: -10%; top: -12%; width: 120%; height: 109%;
+  opacity: .66; transform-origin: 53% 0;
+  background: conic-gradient(from 115deg at 57% -28%,
+    transparent 0deg 48deg, #c2fff20e 48.5deg 50deg, transparent 52deg 59deg,
+    #d5fff21b 60deg 62deg, transparent 64deg 70deg, #cdf7d424 71deg,
+    #d2ffef0c 73deg 74deg, transparent 75deg 80deg, #baf3e514 81deg 84deg,
+    transparent 85deg 91deg, #c9fae61f 92deg 95deg, transparent 97deg 103deg,
+    #a4ead818 104deg 107deg, transparent 108deg 115deg, #acede81c 116deg 119deg,
+    transparent 121deg 360deg);
+  mask-image: linear-gradient(#000 3%, #0009 65%, transparent 97%);
+  animation: sun-drift 17s ease-in-out infinite alternate;
+}
+@keyframes sun-drift { to { transform: rotate(3.3deg) scaleX(1.035); opacity: .89; } }
+.seascape, .reef-scene { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
+.bubbles { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.bubbles i {
+  --x: 8%; --s: 12px; --t: 19s; --d: -7s; --sway: 25px;
+  position: absolute; bottom: -48px; left: var(--x); width: var(--s); height: var(--s);
+  border-radius: 50%; border: 1px solid #b0e5df4d; opacity: 0;
+  background: radial-gradient(ellipse at 29% 20%, #d9fff694 0 5%, transparent 13%),
+    radial-gradient(circle at 47% 40%, transparent 46%, #b1e4ea24 78%, transparent 85%);
+  box-shadow: inset -1px -1px 2px #75c9d12b;
+  animation: bubble-rise var(--t) linear var(--d) infinite;
+}
+.bubbles i:nth-child(2) { --x: 3%; --s: 20px; --d: -18s; --t: 28s; }
+.bubbles i:nth-child(3) { --x: 13%; --s: 6px; --d: -17s; --t: 20s; }
+.bubbles i:nth-child(4) { --x: 21%; --s: 8px; --d: -4s; --t: 25s; }
+.bubbles i:nth-child(5) { --x: 89%; --s: 16px; --d: -10s; --t: 24s; }
+.bubbles i:nth-child(6) { --x: 83%; --s: 8px; --d: -13s; --t: 19s; }
+.bubbles i:nth-child(7) { --x: 96%; --s: 12px; --d: -19s; --t: 22s; }
+.bubbles i:nth-child(8) { --x: 78%; --s: 5px; --d: -10s; --t: 16s; }
+.bubbles i:nth-child(9) { --x: 30%; --s: 5px; --d: -2s; --t: 21s; }
+.bubbles i:nth-child(10) { --x: 69%; --s: 9px; --d: -18s; --t: 28s; }
+.bubbles i:nth-child(11) { --x: 16%; --s: 26px; --d: -12s; --t: 37s; }
+.bubbles i:nth-child(12) { --x: 93%; --s: 25px; --d: -29s; --t: 34s; }
+.bubbles i:nth-child(13) { --x: 6%; --s: 7px; --d: -22s; --t: 25s; }
+.bubbles i:nth-child(14) { --x: 73%; --s: 7px; --d: -7s; --t: 23s; }
+@keyframes bubble-rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  8%, 84% { opacity: .65; }
+  48% { transform: translate(var(--sway), -55vh); }
+  100% { transform: translate(3px, -114vh); opacity: 0; }
+}
+
+/* The slim navigation stays separate from the game's nautical instruments. */
+.topbar {
+  min-height: 62px; border-bottom: 1px solid #a9d7d02c;
+  background: linear-gradient(90deg, #082b3be8, #103e4bda 51%, #092d3ee8);
+}
+.nav-inner {
+  max-width: 1440px; margin: auto; min-height: 62px; padding: 0 clamp(18px, 4.5vw, 72px);
+  display: flex; align-items: center; justify-content: space-between; gap: 15px;
+}
+.wordmark {
+  display: inline-flex; align-items: center; gap: 10px;
+  font: 700 22px/1 var(--display); letter-spacing: -.6px; color: #f4e5bf;
+}
+.brand-icon { width: 32px; height: 32px; color: #e6bd72; }
+.toolbar { display: flex; align-items: center; gap: 10px; }
+.control {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 36px; padding: 6px 13px; border: 1px solid #84b3b34a;
+  border-radius: 9px; background: #0c3441a8; color: #e5eeea;
+  font-size: 12px; font-weight: 650; transition: background .18s ease, border-color .18s ease;
+}
+.control svg { width: 17px; height: 17px; color: #bfdbd7; }
+.control.restart { color: #f3d895; border-color: #d6bc784f; }
+.control.restart svg { color: #e9c480; }
+@media (hover: hover) { .control:hover { background: #2b5860; border-color: #e3c589; } }
+
+main { padding: 0 18px 26px; }
+.hero { text-align: center; margin: 19px auto 23px; }
+.crest { height: 42px; display: flex; align-items: center; justify-content: center; gap: 1px; }
+.crest svg { width: 65px; height: 49px; filter: drop-shadow(0 3px 2px #032536b3); }
+.crest span {
+  width: 49px; height: 1px; background: linear-gradient(90deg, transparent, #edcd81b3);
+  position: relative; margin-top: 7px;
+}
+.crest span::after { content: ""; position: absolute; width: 4px; height: 4px; right: -1px; top: -1.5px; transform: rotate(45deg); background: #eacc86; }
+.crest span:last-child { transform: rotate(180deg); }
+h1 {
+  position: relative; width: fit-content; margin: 0 auto; padding: 0 .05em .06em;
+  font: 700 clamp(52px, 6.2vw, 83px)/.99 var(--display); letter-spacing: -.052em;
+  color: #f5d28a;
+  background: linear-gradient(180deg, #fff4c7 5%, #f9dd9d 42%, #eabd72 70%, #dca65e 95%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 #fff0bb) drop-shadow(0 3px 0 #744822) drop-shadow(0 3px 3px #0a2b37bc);
+}
+.subtitle {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 7px 0 0; color: #dbeae1; font-size: 10px; font-weight: 750;
+  letter-spacing: .38em; text-transform: uppercase; text-shadow: 0 1px 2px #124354;
+}
+.subtitle span { font-size: 6px; line-height: 1; color: #e7c683; letter-spacing: 0; }
+
+.arena {
+  width: min(100%, 1080px); margin: 0 auto; display: grid;
+  grid-template-columns: minmax(150px, 194px) minmax(320px, 510px) minmax(150px, 194px);
+  align-items: center; justify-content: center; gap: clamp(18px, 3.3vw, 48px);
+}
+.game { min-width: 0; width: 100%; }
+.console {
+  position: relative; padding: 0 13px 14px; border: 2px solid #639598; border-radius: 22px;
+  background: linear-gradient(153deg, #245863 0%, #124251 18%, #0a3343 56%, #073041 100%);
+  box-shadow: inset 0 0 0 2px #173f4b, inset 0 0 0 3px #44828a8c,
+    0 5px 0 #052c3c, 0 7px 0 #041f2e, 0 18px 27px -10px #031b2d99;
+}
+.hud { min-height: 66px; display: grid; grid-template-columns: 1.12fr 1fr .98fr; align-items: center; }
+.stat { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.stat + .stat::before {
+  content: ""; position: absolute; left: 0; width: 1px; height: 28px;
+  background: linear-gradient(transparent, #7aa4a98c 28% 70%, transparent);
+}
+.stat-icon { display: grid; place-items: center; color: #dfbf7c; }
+.stat-icon svg { width: 25px; height: 25px; }
+.stat-label, .score-label, .player-label, .results span {
+  display: block; text-transform: uppercase; font-size: 10px; font-weight: 750;
+  letter-spacing: .17em; color: #b1cdd0; line-height: 1.45;
+}
+.stat strong { display: block; font-size: 21px; line-height: 1.2; letter-spacing: .015em; font-variant-numeric: tabular-nums; font-weight: 700; }
+.board {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;
+  padding: 7px; background: #062b38; border-radius: 13px;
+  box-shadow: 0 1px 1px #78aba74f, inset 0 2px 4px #03212d;
+}
+
+/* Each button provides perspective. The inner element flips while the outer
+   button is free to shake without disturbing the rotation or the click target. */
+.card {
+  display: block; position: relative; aspect-ratio: 1.075; width: 100%; min-width: 0;
+  padding: 0; border: 0; border-radius: 8px; background: transparent;
+  perspective: 750px; touch-action: manipulation;
+}
+.card-inner {
+  display: block; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform var(--flip-ms) cubic-bezier(.33,.07,.2,1);
+}
+.card.is-flipped .card-inner { transform: rotateY(180deg); }
+.card-back, .card-front {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; display: grid; place-items: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  /* Swap visibility at the midpoint, even in software-rendered webviews. */
+  transition: visibility 0s linear calc(var(--flip-ms) / 2);
+}
+.card-back {
+  overflow: hidden; transform: rotateY(0deg);
+  border: 1px solid #c79b65;
+  background-color: #8e5630;
+  background-image:
+    radial-gradient(ellipse at 37% 25%, #ffd99d1c, transparent 72%),
+    linear-gradient(100deg, #3d211331, transparent 19% 75%, #3d1c153d),
+    linear-gradient(180deg, #ac7043 0%, #9c623a 23%, #9c6038 24%, #653c29 24.8%, #c08754 26%, #a56a40 27%,
+      #9d6038 60%, #663b27 60.8%, #bb7c4d 62%, #9e653b 63%, #8b5533 97%, #69412a);
+  box-shadow: inset 0 0 0 2px #753f28, inset 0 0 0 3px #deb27b99,
+    inset 0 -4px 6px #48291c80, 0 3px 0 #3c2c24, 0 4px 5px #001d27;
+}
+.grain { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border-radius: inherit; }
+.card:nth-child(3n) .grain { transform: scaleX(-1); }
+.card:nth-child(3n + 1) .grain { transform: scaleY(-1); }
+.card-back::before {
+  content: ""; position: absolute; top: 7px; right: 7px; bottom: 7px; left: 7px; border: 1px solid #eac69459; border-radius: 3px;
+  box-shadow: 0 0 0 1px #5b372f8c, inset 0 0 0 1px #70452b90;
+}
+.card-back::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  --pin: radial-gradient(circle, #ffe7a1 0 .75px, #d2a662 1px 1.6px, #65452b 1.8px 2.4px, transparent 2.6px);
+  background: var(--pin) top 6px left 6px, var(--pin) top 6px right 6px,
+    var(--pin) bottom 6px left 6px, var(--pin) bottom 6px right 6px;
+  background-repeat: no-repeat; background-size: 6px 6px;
+}
+.card-compass {
+  position: relative; width: 60%; height: 67%; max-width: 75px;
+  filter: drop-shadow(0 1px 1px #512f1edb); transition: filter .14s ease;
+}
+@media (hover: hover) {
+  .card:not(.is-flipped):hover .card-back { border-color: #ffe2a4; filter: brightness(1.12); }
+}
+.card.is-flipped .card-back { visibility: hidden; }
+.card.is-flipped .card-front { visibility: visible; }
+.card-front {
+  visibility: hidden; transform: rotateY(180deg); border: 2px solid #add0bf;
+  background: radial-gradient(ellipse at 40% 22%, #a5e3d5, #56aeb0 46%, #337c8e 78%, #246075);
+  box-shadow: inset 0 0 0 3px #367f87, inset 0 0 0 4px #d4e9c57a, 0 3px 0 #183c42;
+}
+.card-front::before {
+  content: ""; position: absolute; top: 10%; right: 10%; bottom: 10%; left: 10%; border-radius: 50%;
+  border: 1px solid #e9ffdc3d; background: radial-gradient(circle at 32% 24%, #f1ffe844, #d6ffe50a 70%);
+}
+.card-emoji { position: relative; font-size: clamp(32px, 4.3vw, 59px); line-height: 1.3; filter: drop-shadow(0 3px 1px #0a495352); }
+.card.is-matched { cursor: default; }
+.card.is-matched .card-front {
+  border-color: #f6d993;
+  box-shadow: inset 0 0 0 2px #a08b4e, inset 0 0 0 3px #f7dc8e94, 0 0 9px #f0d58377;
+}
+.card.is-matched .card-front::after {
+  content: "✓"; position: absolute; right: 6px; bottom: 5px; width: 16px; height: 16px;
+  border-radius: 50%; background: #f3da92; color: #385252; font: 800 12px/16px var(--ui);
+}
+.card.pulse-match .card-front { animation: match-glow var(--match-ms) ease-out; }
+@keyframes match-glow {
+  45% { box-shadow: 0 0 0 3px #ffe8a0, 0 0 24px 4px #f6d87ab3; filter: brightness(1.18); }
+}
+.card.is-shaking { animation: shake var(--shake-ms) ease-in-out; }
+@keyframes shake {
+  15%, 65% { transform: translateX(-4px) rotate(-1.5deg); }
+  35%, 82% { transform: translateX(4px) rotate(1.5deg); }
+  50% { transform: translateX(-2px); }
+}
+.turn {
+  margin: 18px auto 0; min-height: 36px; width: fit-content; padding: 7px 17px;
+  display: flex; gap: 9px; align-items: center; justify-content: center; border-radius: 30px;
+  background: #052937da; border: 1px solid #84b8b13f;
+  box-shadow: inset 0 1px 0 #99d7c816; font-size: 13px; color: #ecf5ed;
+}
+.turn-marker { display: block; width: 7px; height: 7px; border-radius: 50%; background: #f3cb73; box-shadow: 0 0 8px #eac46e75; }
+
+/* Each crew member sits in a bolted porthole above a compact score plaque.
+   The lit player has both a gold border and the written turn indicator. */
+.player {
+  position: relative; isolation: isolate; text-align: center;
+  width: 100%; max-width: 194px; justify-self: center; padding: 0 14px 17px;
+  margin-bottom: 38px; --metal-edge: #6e9490; --frame-light: #a3bdac;
+}
+.player::before {
+  content: ""; position: absolute; z-index: -1; top: 63px; right: 0; bottom: 0; left: 0; border-radius: 24px 24px 16px 16px;
+  border: 1px solid #789b97b5;
+  background: linear-gradient(150deg, #245561e8, #103d4de8 45%, #092e41ed);
+  box-shadow: inset 0 0 0 3px #153d4994, inset 0 0 0 4px #83aba82b,
+    0 4px 0 #062a37a8, 0 10px 15px #04253660;
+}
+.player.is-active { --metal-edge: #a47d46; --frame-light: #f4ce88; }
+.player.is-active::before { border-color: #c4a36b; }
+.porthole {
+  position: relative; width: 85%; max-width: 147px; aspect-ratio: 1; margin: 0 auto 13px;
+  border: 1px solid #223e44; border-radius: 50%; isolation: isolate;
+  background: linear-gradient(142deg, var(--frame-light), var(--metal-edge) 32%, #567376 54%, #a4b4a1 79%, #657a76);
+  box-shadow: 0 0 0 1px #122e38, 0 3px 0 #113341, 0 6px 10px #002732aa,
+    inset 0 1px 1px #fff1c6aa, inset 0 -2px 1px #345258;
+}
+.is-active .porthole {
+  background: linear-gradient(140deg,#ffe3a0 0%,#c38d4f 28%,#85633e 53%,#e7c887 78%,#aa8253 92%);
+  box-shadow: 0 0 0 1px #243e3d, 0 3px 0 #4b4938, 0 6px 13px #0027328a, inset 0 2px 1px #fff1bcaa;
+}
+.porthole::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: inherit; pointer-events: none;
+  --bolt: radial-gradient(circle, #e8deba 0 .7px, #666858 1.4px, #374c4b 2px, transparent 2.4px);
+  background: var(--bolt) 50% 1.8%, var(--bolt) 84% 16%, var(--bolt) 98.2% 50%,
+    var(--bolt) 84% 84%, var(--bolt) 50% 98.2%, var(--bolt) 16% 84%,
+    var(--bolt) 1.8% 50%, var(--bolt) 16% 16%;
+  background-size: 6px 6px; background-repeat: no-repeat;
+}
+.port-water {
+  position: absolute; top: 6%; right: 6%; bottom: 6%; left: 6%; border-radius: 50%; border: 2px solid #1e4951;
+  background:
+    radial-gradient(circle at 17% 28%, #c1fff982 0 1.2%, #b6ece42e 1.4% 2.2%, transparent 2.4%),
+    radial-gradient(circle at 80% 20%, #d8f5d45e 0 .9%, transparent 2.1%),
+    radial-gradient(circle at 84% 55%, #d8f5d473 0 1%, transparent 2%),
+    radial-gradient(ellipse at 42% 25%,#59acad,#327e8a 54%,#1a5266 84%);
+  box-shadow: 0 0 0 1px #d6d7aa9c, inset 0 2px 5px #123d4eab;
+}
+.avatar {
+  position: absolute; top: 6%; right: 4%; bottom: 4%; left: 4%; width: 92%; height: 90%;
+  filter: drop-shadow(0 3px 1px #163d4a7a); animation: crew-bob 4s ease-in-out infinite alternate;
+}
+#player1 .avatar { animation-delay: -2s; }
+@keyframes crew-bob { from { transform: translateY(1px) rotate(-1.1deg); } to { transform: translateY(-3px) rotate(1deg); } }
+.player-label { color: #bfdbd7; display: flex; justify-content: center; align-items: center; gap: 6px; }
+.is-active .player-label { color: #f3ce80; }
+.player-label i { width: 5px; height: 5px; border-radius: 50%; background: #a8c5bf; }
+.is-active .player-label i { background: #f3c874; box-shadow: 0 0 6px #ffd58c88; }
+.player h2 { margin: 5px -8px 13px; font: 700 clamp(21px, 2vw, 27px)/1.13 var(--display); letter-spacing: -.6px; color: #f6f0da; }
+.score {
+  position: relative; border-top: 1px solid #83aeaa44; padding-top: 12px; margin: 0 6px;
+  display: grid; justify-content: center; gap: 0;
+}
+.score::before {
+  content: ""; position: absolute; left: calc(50% - 3px); top: -3px;
+  width: 5px; height: 5px; background: #96b4a8; outline: 4px solid #153e4b; transform: rotate(45deg);
+}
+.is-active .score::before { background: #dabb7e; }
+.score-label { font-size: 9px; letter-spacing: .22em; }
+.score strong { color: #f5e6bd; font: 700 37px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.is-active .score strong { color: #f8d58f; }
+
+/* Native dialogs provide focus trapping, Escape, and a modal backdrop. */
+.modal {
+  max-width: min(412px, calc(100vw - 36px)); width: 412px; max-height: calc(100dvh - 32px);
+  margin: auto; padding: 27px; text-align: center; color: var(--foam);
+  background: linear-gradient(155deg,#225563,#093344 73%); border: 2px solid #baaa7c;
+  border-radius: 22px; box-shadow: 0 22px 75px #001a29b3, inset 0 0 0 4px #123c4a, inset 0 0 0 5px #8bad9b66;
+}
+.modal::backdrop { background: #021725bd; backdrop-filter: blur(4px); }
+.dialog-crest { display: block; width: 82px; height: 62px; margin: 0 auto 5px; }
+.modal h2 { margin: 0; font: 700 34px/1.14 var(--display); letter-spacing: -.8px; color: #ffe2a4; }
+.modal p { margin: 13px 0 16px; color: #d4e7e4; font-size: 15px; }
+.rules-list { padding: 0 0 0 23px; text-align: left; color: #d3e7e5; font-size: 14px; line-height: 1.5; }
+.rules-list li { margin: 10px 0; padding-left: 2px; }
+.rules-list li::marker { color: #efcb80; font-weight: 700; }
+.rules-list strong { color: #fbedd3; }
+.gold-button {
+  position: relative; border: 1px solid #ffe3a5; border-radius: 9px; margin-top: 10px;
+  padding: 10px 26px; min-height: 42px; font-size: 14px; font-weight: 750; color: #3e3020;
+  background: linear-gradient(#f7d990,#e4b96b); box-shadow: 0 3px 0 #946e3b;
+}
+.gold-button:hover { filter: brightness(1.07); }
+#burst { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.winner > :not(#burst) { position: relative; }
+.results { display: flex; justify-content: center; gap: 40px; margin: 20px 0 8px; }
+.results strong { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+.no-script { padding: 10px; text-align: center; }
+
+/* Narrow screens keep both score panels beside each other above the same 4×4 deck. */
+@media (min-width: 761px) and (max-height: 820px) {
+  .hero { margin: 13px auto 16px; }
+  .crest { height: 35px; }
+  .crest svg { height: 42px; }
+  h1 { font-size: clamp(56px, 5.5vw, 71px); }
+  .arena { grid-template-columns: minmax(145px, 184px) minmax(310px, min(468px, 61vh)) minmax(145px, 184px); }
+  .hud { min-height: 60px; }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .hero { margin: 8px auto 10px; }
+  .crest { height: 29px; }
+  .crest svg { height: 36px; }
+  h1 { font-size: 58px; }
+  .hud { min-height: 54px; }
+  .turn { margin-top: 12px; }
+}
+@media (max-width: 900px) and (min-width: 761px) {
+  .arena { grid-template-columns: minmax(130px, 160px) minmax(315px, 1fr) minmax(130px, 160px); gap: 14px; }
+  .player { padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 760px) {
+  .nav-inner, .topbar { min-height: 54px; }
+  .nav-inner { padding: 0 16px; }
+  .wordmark { gap: 7px; font-size: 20px; }
+  .brand-icon { width: 27px; height: 27px; }
+  .control { min-height: 36px; padding: 6px 10px; }
+  .toolbar { gap: 6px; }
+  main { padding: 0 12px 24px; }
+  .hero { margin: 12px auto 17px; }
+  .reef-scene { top: auto; height: min(75%, 100vw); }
+  .crest { height: 30px; }
+  .crest svg { width: 47px; height: 35px; }
+  .crest span { width: 31px; }
+  h1 { font-size: clamp(42px, 9.8vw, 64px); }
+  .subtitle { margin-top: 5px; font-size: 8px; gap: 8px; }
+  .arena { max-width: 500px; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 13px 9px; }
+  .game { grid-column: 1 / -1; grid-row: 2; }
+  .player {
+    grid-row: 1; display: grid; grid-template-columns: 44px 1fr; grid-template-rows: auto auto;
+    gap: 1px 7px; align-items: center; align-content: center; text-align: left; padding: 8px;
+    width: 100%; max-width: none; min-height: 67px; margin: 0;
+  }
+  .player::before { top: 0; right: 0; bottom: 0; left: 0; border-radius: 12px; }
+  .porthole { grid-row: span 2; width: 100%; margin: 0; }
+  .porthole::after { background-size: 3px 3px; }
+  .port-water { border-width: 1px; }
+  .player-label { font-size: 8px; letter-spacing: .13em; justify-content: flex-start; gap: 4px; }
+  .player-label i { width: 4px; height: 4px; }
+  .player h2 { font-size: clamp(15px, 4vw, 19px); margin: 1px 0 0; letter-spacing: -.4px; }
+  .score { display: flex; align-items: baseline; justify-content: flex-start; gap: 4px; padding: 0; margin: 0; border: 0; }
+  .score::before { display: none; }
+  .score-label { font-size: 9px; letter-spacing: .07em; }
+  .score strong { font: 700 14px/1 var(--ui); }
+  .console { padding: 0 8px 10px; border-radius: 16px; }
+  .hud { min-height: 56px; }
+  .stat { gap: 6px; }
+  .stat-label { font-size: 9px; }
+  .stat strong { font-size: 18px; }
+  .stat-icon svg { width: 21px; height: 21px; }
+  .board { gap: 7px; padding: 5px; border-radius: 10px; }
+  .card { aspect-ratio: 1.04; }
+  .card-emoji { font-size: clamp(31px, 9.5vw, 56px); }
+  .turn { margin-top: 14px; font-size: 12px; }
+}
+@media (max-width: 420px) {
+  .nav-inner { padding: 4px 12px; gap: 5px; }
+  .wordmark { font-size: 17px; gap: 5px; }
+  .brand-icon { width: 23px; height: 23px; }
+  .control { font-size: 11px; gap: 4px; padding: 6px 7px; }
+  .control svg { width: 14px; height: 14px; }
+  .toolbar { gap: 5px; }
+  .player { grid-template-columns: 44px 1fr; gap: 1px 5px; }
+  .card-back::before { top: 5px; right: 5px; bottom: 5px; left: 5px; }
+  .card-back::after { background-size: 4px 4px; }
+}
+@media (max-width: 330px) {
+  .nav-inner { padding-inline: 9px; }
+  #rules { font-size: 0; gap: 0; width: 34px; }
+  #rules svg { width: 17px; height: 17px; }
+  .toolbar { gap: 4px; }
+  .hero { margin-top: 6px; }
+  main { padding-inline: 7px; }
+  .player { grid-template-columns: 28px 1fr; padding: 5px; }
+  .player h2 { font-size: 14px; }
+  .stat { gap: 4px; }
+}
+@media (max-width: 760px) and (max-height: 640px) {
+  .hero { margin: 7px auto 9px; }
+  .crest { display: none; }
+  .nav-inner, .topbar { min-height: 45px; }
+  .player { min-height: 52px; }
+  .arena { row-gap: 9px; }
+  .hud { min-height: 46px; }
+  .turn { min-height: 30px; margin-top: 9px; padding-block: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .card-inner, .card-front, .card-back, .control { transition-duration: .01ms; transition-delay: 0s; }
+}
+
+/* Percentage padding maintains the deck proportions in older embedded webviews. */
+@supports not (aspect-ratio: 1) {
+  .porthole::before { content: ""; display: block; padding-top: 100%; }
+  .card::before { content: ""; display: block; padding-top: 93.02%; }
+  @media (max-width: 760px) { .card::before { padding-top: 96.15%; } }
+}
+
+/* Embedded display lettering keeps the game consistent when played offline.
+   Noto Serif Bold subset. Copyright 2015 Google LLC. All rights reserved.
+   SIL Open Font License, Version 1.1
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate
+worldwide development of collaborative font projects,
+to support the font creation efforts
+of academic and linguistic communities,
+and to provide a free and open framework
+in which fonts may be shared and improved
+in partnership with others.
+
+The OFL allows the licensed fonts to be used, studied,
+modified and redistributed freely
+as long as they are not sold by themselves.
+The fonts, including any derivative works,
+can be bundled, embedded,
+redistributed and/or sold with any software
+provided that any reserved names are not used
+by derivative works.
+The fonts and derivatives, however,
+cannot be released under any other type of license.
+The requirement for fonts to remain under this license
+does not apply to any document
+created using the fonts or their derivatives.
+
+DEFINITIONS
+
+"Font Software" refers to the set of files
+released by the Copyright Holder(s) under this license
+and clearly marked as such.
+This may include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such
+after the copyright statement(s).
+
+"Original Version" refers to the collection
+of Font Software components
+as distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative
+made by adding to, deleting, or substituting --
+in part or in whole --
+any of the components of the Original Version,
+by changing formats
+or by porting the Font Software to a new environment.
+
+"Author" refers to any designer, engineer, programmer,
+technical writer or other person
+who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge,
+to any person obtaining a copy of the Font Software,
+to use, study, copy, merge, embed, modify, redistribute,
+and sell modified and unmodified copies of the Font Software,
+subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions,
+may be sold by itself.
+
+2) Original or Modified Versions of the Font Software
+may be bundled, redistributed and/or sold with any software,
+provided that each copy contains the above copyright notice
+and this license.
+These can be included either as stand-alone text files,
+human-readable headers or in the appropriate
+machine-readable metadata fields within text or binary files
+as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use
+the Reserved Font Name(s)
+unless explicit written permission is granted
+by the corresponding Copyright Holder.
+This restriction only applies to the primary font name
+as presented to the users.
+
+4) The name(s) of the Copyright Holder(s)
+or the Author(s) of the Font Software
+shall not be used to promote,
+endorse or advertise any Modified Version,
+except to acknowledge the contribution(s)
+of the Copyright Holder(s) and the Author(s)
+or with their explicit written permission.
+
+5) The Font Software,
+modified or unmodified, in part or in whole,
+must be distributed entirely under this license,
+and must not be distributed under any other license.
+The requirement for fonts to remain under this license
+does not apply to any document
+created using the Font Software.
+
+TERMINATION
+
+This license becomes null and void
+if any of the above conditions are not met.
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS",
+WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO
+ANY WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT,
+INCIDENTAL, OR CONSEQUENTIAL DAMAGES,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF THE USE OR INABILITY TO USE
+THE FONT SOFTWARE OR FROM OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+@font-face {
+  font-family: "Treasure Serif"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("data:font/woff;base64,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") format("woff");
+}
+/* The title screen shares the reef, brass trim, and display lettering with the board. */
+[hidden] { display: none !important; }
+.lobby {
+  min-height: calc(100vh - 94px); min-height: calc(100svh - 94px);
+  width: min(100%, 1110px); margin: auto; padding: 42px 24px 57px;
+  display: grid; grid-template-columns: minmax(0,1.32fr) minmax(310px,.9fr);
+  gap: clamp(24px, 6vw, 88px); align-items: center;
+}
+.title-artwork { min-width: 0; text-align: center; }
+.lobby-insignia { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 12px; color: #edce8a; }
+.lobby-insignia svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 2px #0d3645); }
+.lobby-insignia span { width: 60px; height: 1px; background: linear-gradient(90deg,transparent,#e8c583c9); }
+.lobby-insignia span:last-child { transform: rotate(180deg); }
+.title-artwork h1 { font-size: clamp(50px,5.5vw,81px); white-space: nowrap; }
+.title-artwork .subtitle { margin-top: 9px; font-size: 11px; letter-spacing: .42em; }
+.hero-treasure {
+  display: block; width: 95%; max-width: 480px; height: auto; aspect-ratio: 440/280;
+  margin: 8px auto 0; overflow: visible; filter: drop-shadow(0 11px 13px #0523335c);
+}
+.launch-panel {
+  padding: 29px 27px 14px; border: 1px solid #95ada0; border-radius: 22px;
+  position: relative; background: linear-gradient(133deg,#225460f5,#0e3b4bf9 52%,#0a3043fa);
+  box-shadow: inset 0 0 0 3px #204d57,inset 0 0 0 4px #6e99945c,0 5px 0 #062837,0 17px 36px #001a2e78;
+}
+.lobby-field, .levels, .event-options { padding: 0; margin: 0; border: 0; min-width: 0; }
+.lobby-field + .lobby-field { margin-top: 22px; }
+.lobby-field legend { margin: 0 0 10px; padding: 0; font: 700 23px/1.15 var(--display); color: #f6ebd1; }
+.crew-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
+.pick { position: relative; display: block; cursor: pointer; }
+.pick input, .master-switch input {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.pick input:focus-visible + span, .master-switch input:focus-visible + span, .event-grid input:focus-visible,
+.settings-modal select:focus-visible, .settings-modal input[type="range"]:focus-visible {
+  outline: 3px solid #fff1ae; outline-offset: 3px;
+}
+.crew-option, .mode-option, .level-option {
+  display: flex; align-items: center; border: 1px solid #58838b;
+  background: #0b303f; border-radius: 10px; color: #cfe1dd;
+  transition: border-color .16s, background .16s, box-shadow .16s;
+}
+.crew-option { justify-content: center; gap: 7px; min-height: 43px; padding: 6px 3px; font-size: 13px; font-weight: 680; }
+.crew-option svg { width: 19px; height: 19px; }
+.pick input:checked + span {
+  color: #ffe5ac; border-color: #e0b96e; background: linear-gradient(135deg,#3b594e,#2c4c47);
+  box-shadow: inset 0 0 0 1px #ddbe8624,0 1px 4px #142e3c55;
+}
+@media (hover: hover) { .pick:hover input:not(:checked) + span { background-color: #1c4954; border-color: #a1c6bc; } }
+.mode-choices, .levels { display: grid; gap: 8px; }
+.mode-option { gap: 13px; padding: 12px; min-height: 69px; }
+.option-copy, .level-option > span:nth-child(2) { display: grid; gap: 2px; }
+.option-copy b, .level-option b { font-size: 16px; line-height: 1.23; }
+.option-copy small, .level-option small { font-size: 11.5px; color: #c0d6d3; }
+.selection-dot { flex: 0 0 15px; height: 15px; border-radius: 50%; border: 1.5px solid #8baba9; margin-left: auto; }
+input:checked + span > .selection-dot { border: 4px solid #f2d38d; background: #375350; }
+.card-pair { display: block; position: relative; width: 53px; height: 38px; flex: 0 0 53px; }
+.card-pair i {
+  position: absolute; width: 29px; height: 36px; display: grid; place-items: center;
+  border: 1.5px solid #92c3b7; border-radius: 5px; font: normal 18px/1 var(--ui);
+  background: linear-gradient(150deg,#83c8bb,#327a88); box-shadow: inset 0 0 0 2px #4f9997, 0 2px 4px #062736a6;
+}
+.card-pair i:first-child { left: 1px; top: 2px; transform: rotate(-13deg); }
+.card-pair i:last-child { left: 23px; top: 0; transform: rotate(9deg); }
+.card-pair i.example-word { font: 700 10px/1 var(--display); color: #644222; background: #f3dba2; border-color: #e5bd76; box-shadow: inset 0 0 0 2px #c49c61,0 2px 4px #062736a6; }
+.launch-button {
+  display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; min-height: 47px;
+  margin: 24px 0 0; padding: 7px 15px; border: 1px solid #ffe8b2; border-radius: 9px;
+  font: 700 22px/1.2 var(--display); color: #40301e; background: linear-gradient(180deg,#ffe6a3,#ecc679 60%,#dcb06b);
+  box-shadow: inset 0 0 0 2px #e1b76e, inset 0 0 0 3px #fbe0a080,0 3px 0 #967041, 0 4px 8px #052735c4;
+}
+.launch-button svg { height: 17px; width: 17px; }
+.launch-button:hover { filter: brightness(1.06); }
+.launch-button:active { transform: translateY(1px); }
+.settings-link, .dialog-link {
+  border: 0; padding: 9px 8px; background: transparent; color: #dbe8e0; font-size: 13px;
+  display: flex; gap: 7px; align-items: center; justify-content: center; margin: 8px auto 0;
+}
+.settings-link svg { width: 17px; height: 17px; color: #d4be8d; }
+.settings-link:hover, .dialog-link:hover { color: #ffe0a0; }
+.little-divider { display: inline-block; height: 13px; width: 1px; background: #6d908c; margin: 0 3px; }
+#levelReadout { color: #dece9e; }
+#gameModeHeading { font: inherit; color: inherit; letter-spacing: inherit; }
+.word-card .card-front {
+  background: radial-gradient(ellipse at 35% 10%,#fff1c6,#ebce92 60%,#c69c61);
+  border-color: #f2dcaa; box-shadow: inset 0 0 0 3px #b78a56,inset 0 0 0 4px #f5db9d,0 3px 0 #574933;
+}
+.word-card .card-front::before { top: 12%; right: 8%; bottom: 12%; left: 8%; border: 0; border-top: 1px solid #b98d595e; border-bottom: 1px solid #b98d595e; border-radius: 0; background: transparent; }
+.card-word { position: relative; font: 700 clamp(14px,1.75vw,22px)/1 var(--display); color: #563b26; letter-spacing: -.025em; }
+.word-card.is-matched .card-front { border-color: #fff3bc; box-shadow: inset 0 0 0 2px #b99552, 0 0 9px #f0d58399; }
+
+/* Settings work with native selects, checkboxes, radios, and a keyboard-operable tablist. */
+.settings-modal { width: 420px; max-width: min(420px,calc(100vw - 24px)); text-align: left; padding: 23px; }
+.modal-header, .volume-label, .master-switch, .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.settings-modal h2 { font-size: 30px; }
+.icon-button { width: 33px; height: 33px; display: grid; place-items: center; background: #072d3c; border: 1px solid #6e9597; border-radius: 50%; color: #d1e7e2; }
+.icon-button svg { width: 15px; height: 15px; }
+.settings-tabs { display: flex; padding: 3px; gap: 3px; margin: 19px 0 16px; border: 1px solid #4d7980; border-radius: 9px; background: #082e3d; }
+.settings-tabs button { flex: 1; border: 0; background: transparent; border-radius: 6px; font: 650 13px var(--ui); min-height: 34px; color: #c3d8d6; }
+.settings-tabs button[aria-selected="true"] { background: #375a5c; color: #ffe4aa; box-shadow: inset 0 0 0 1px #748e78; }
+.setting-label, .volume-label, .master-switch, .event-options legend { color: #e9efdf; font-size: 13px; font-weight: 650; }
+.track-picker { display: flex; gap: 8px; margin-top: 7px; }
+.track-picker select, .preview-button { min-height: 39px; border: 1px solid #648786; border-radius: 7px; background: #0b303e; color: #f0ebd7; font: 600 13px var(--ui); }
+.track-picker select { min-width: 0; flex: 1; padding: 5px 8px; cursor: pointer; }
+.preview-button { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-color: #ad975e; color: #efd290; }
+.preview-button svg { width: 13px; height: 13px; }
+.preview-button:disabled, #musicVolume:disabled, .event-options:disabled { opacity: .55; }
+.preview-button:disabled { cursor: default; }
+.settings-modal .track-description { margin: 6px 0 15px; color: #b6cfcf; font-size: 11.5px; }
+.volume-label output { font-variant-numeric: tabular-nums; color: #e5cc93; font-size: 12px; }
+#musicVolume { width: 100%; height: 20px; accent-color: #edc67b; margin: 5px 0 9px; }
+.master-switch { padding: 12px 0; border-top: 1px solid #59808775; border-bottom: 1px solid #59808775; cursor: pointer; }
+.switch-art { position: relative; width: 35px; height: 21px; border-radius: 12px; background: #0a2935; border: 1px solid #739391; }
+.switch-art::before { content: ""; position: absolute; width: 13px; height: 13px; left: 3px; top: 3px; border-radius: 50%; background: #b3c9c6; transition: transform .16s; }
+input:checked + .switch-art { background: #5c7154; border-color: #d6bc79; }
+input:checked + .switch-art::before { transform: translateX(14px); background: #ffe4a5; }
+.event-options { margin-top: 13px; }
+.event-options legend { margin-bottom: 7px; padding: 0; }
+.event-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+.event-grid label { display: flex; gap: 7px; align-items: center; min-height: 27px; cursor: pointer; font-size: 12px; color: #d8e6e1; }
+.event-grid input { width: 16px; height: 16px; margin: 0; accent-color: #f1cf8a; }
+.level-intro { margin: 1px 0 14px; color: #c9dbd8; font-size: 13px; }
+.level-option { padding: 10px 13px; gap: 13px; min-height: 56px; }
+.level-bars { min-width: 37px; color: #e6c687; }
+.settings-footer { margin-top: 16px; justify-content: flex-end; border-top: 1px solid #658c8b66; padding-top: 12px; }
+.settings-footer .gold-button { margin: 0; min-height: 37px; padding: 7px 22px; }
+.pause-actions { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.pause-modal .launch-button { margin-top: 14px; }
+.winner .dialog-link { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 831px) and (max-height: 760px) {
+  .lobby { padding-block: 22px; }
+  .hero-treasure { max-width: 405px; }
+}
+@media (max-width: 830px) {
+  .lobby { width: min(100%,480px); grid-template-columns: minmax(0,1fr); gap: 12px; min-height: 0; padding: 17px 5px 18px; }
+  .title-artwork { position: relative; }
+  .lobby-insignia { margin-bottom: 5px; gap: 7px; }
+  .lobby-insignia svg { width: 23px; height: 23px; }
+  .lobby-insignia span { width: 31px; }
+  .title-artwork h1 { font-size: clamp(40px,10.5vw,63px); }
+  .title-artwork .subtitle { font-size: 8px; margin-top: 4px; }
+  .hero-treasure { width: min(53%,218px); margin-top: 3px; }
+  .launch-panel { padding: 18px 18px 7px; }
+  .lobby-field + .lobby-field { margin-top: 14px; }
+  .lobby-field legend { font-size: 20px; margin-bottom: 7px; }
+  .mode-option { min-height: 55px; padding: 7px 11px; }
+  .crew-option { min-height: 40px; }
+  .launch-button { min-height: 42px; margin-top: 16px; font-size: 20px; }
+  .settings-link { margin-top: 4px; }
+}
+@media (max-width: 760px) {
+  .card-word { font-size: clamp(12px,3.4vw,20px); }
+  .game-control { min-width: 35px; }
+  .game-control span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+}
+@media (max-width: 400px) { .settings-modal { padding: 17px; } .hero-treasure { width: 53%; } }
+@media (max-width: 830px) and (max-height: 680px) {
+  .lobby { gap: 7px; padding-top: 7px; }
+  .lobby-insignia { display: none; }
+  .hero-treasure { width: 135px; margin-top: 0; }
+  .title-artwork h1 { font-size: 39px; }
+  .launch-panel { padding-top: 13px; }
+}
+@media (prefers-reduced-motion: reduce) { .switch-art::before, .crew-option, .mode-option, .level-option { transition: none; } }
+  </style>
+</head>
+<body>
+  <!-- Every illustration lives in this file. Each <use> references a local symbol. -->
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<!-- Interface icons and the engraved compass are reused without external images. -->
+<defs>
+  <linearGradient id="brass" x1="0" y1="0" x2=".7" y2="1">
+    <stop stop-color="#fff1bc"/><stop offset=".38" stop-color="#e8c680"/>
+    <stop offset=".72" stop-color="#bc8a4c"/><stop offset="1" stop-color="#f3d699"/>
+  </linearGradient>
+</defs>
+<symbol id="compass" viewBox="0 0 100 100">
+  <g fill="none" stroke="#623b22" stroke-width="3" opacity=".75" transform="translate(0 1.8)">
+    <circle cx="50" cy="50" r="31.5"/><path d="m50 4 8 36 36 10-36 9-8 37-9-37L5 50l36-10z"/>
+  </g>
+  <g fill="none" stroke="url(#brass)">
+    <circle cx="50" cy="50" r="33" stroke-width="1.7"/>
+    <circle cx="50" cy="50" r="29" stroke-width=".9"/>
+    <circle cx="50" cy="50" r="25.8" stroke-width="1.1" stroke-dasharray="1 5.75"/>
+  </g>
+  <g fill="#d0aa6b" stroke="#72502b" stroke-width="1.4" stroke-linejoin="round">
+    <path d="m24 24 25 16 27-16-16 26 16 26-26-16-26 16 16-26z"/>
+  </g>
+  <path d="m50 5 8 36 36 9-36 9-8 36-9-36-36-9 36-9z" fill="#aa7943" stroke="#563720" stroke-width="2.2"/>
+  <path d="M50 5v45l-9-9zM94 50H50l8-9zM50 95V50l8 9zM5 50h45l-9 9z" fill="#f2d492"/>
+  <path d="m50 5 8 36 36 9-36 9-8 36-9-36-36-9 36-9z" fill="none" stroke="url(#brass)" stroke-width="1.2"/>
+  <circle cx="50" cy="50" r="4.3" fill="#9f713d" stroke="#f3d893" stroke-width="1.4"/>
+  <circle cx="49.2" cy="48.7" r="1.5" fill="#ffe3a1"/>
+</symbol>
+<symbol id="helm" viewBox="0 0 40 40">
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="20" cy="20" r="12" stroke-width="2.4"/><circle cx="20" cy="20" r="9" stroke-width=".8"/>
+    <path d="M20 3v34M3 20h34M8 8l24 24M32 8 8 32" stroke-width="1.9"/>
+    <path d="M20 2v4m0 28v4M2 20h4m28 0h4M7.3 7.3l2.8 2.8m19.8 19.8 2.8 2.8m0-25.4-2.8 2.8M10.1 29.9l-2.8 2.8" stroke-width="3.3"/>
+    <circle cx="20" cy="20" r="3.2" fill="#0d3441" stroke-width="1.8"/>
+  </g>
+</symbol>
+<symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.8"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 2-2.6 2-2.6 4.1m0 2.6h.02"/></g></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.1 8.1 0 1 1 1 7M4 4v6h6"/></g></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.6"/><path d="M12 13.5 15.4 10M10 2h4m-2 0v3.5m5.3 1.2 1.4-1.5"/></g></symbol>
+<symbol id="cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="m5.3 17.8-2.1-12a1.5 1.5 0 0 1 1.2-1.7l7.9-1.4a1.5 1.5 0 0 1 1.8 1.2l.2 1.3"/><rect x="8.4" y="6.5" width="11.7" height="14.2" rx="1.7" transform="rotate(7 14 13.5)"/><path d="m14.4 10.7 1.7 2.8-2.2 2.4-1.7-2.8z" fill="currentColor" stroke="none"/></g></symbol>
+<symbol id="gem" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="m3 9 4-5h10l4 5-9 11zM3 9h18M12 20 8.4 9 12 4l3.6 5z"/></g></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 1 2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="currentColor"/></symbol>
+<!-- A repeatable woodcut tile: the long fibres bend around three irregular knots. -->
+<symbol id="wood-grain" viewBox="0 0 180 104" preserveAspectRatio="none">
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#4f2c1d" stroke-width=".65" opacity=".53">
+      <path d="M-5 3q20-1 32 1t38-1 40 0 81 0M-3 7c20-4 31 4 51 1s28-4 40-1 24 2 37 1 40-3 64-1"/>
+      <path d="M-6 11c22-5 33 0 51-1 12-1 24-3 36 2s20 6 35 3c22-4 40-1 69-4M-7 14c22-4 41 0 60-2 22-3 28 12 52 9s30-8 81-6"/>
+      <path d="M-4 19c22-2 38-5 57-3 21 2 31 12 51 9 27-5 43-10 80-8M-5 22q27 1 43-2c26-5 38 8 57 8 25-1 43-11 88-7"/>
+      <path d="M0 30c18 4 29-3 48-1 25 3 41 3 67 2s46-1 68 1M6 35c24 1 26-4 44-2m14 1c23 1 41 0 57 1s35-2 60-1"/>
+      <path d="M-4 38q19 2 32-1c15-4 29-1 40-1m10 2c31-3 58 2 105-1M-7 41c14 4 25 2 37-1s28-2 40 0 27 2 50 1 42-1 65 0"/>
+      <path d="M-3 47c17 1 29 0 43-4 17-4 28 2 42 2s23-2 38-1 34 3 64 0M-4 52q27 1 47-5c15-6 27-1 42 0 20 2 27-4 51-1"/>
+      <path d="M-3 56c27-1 33-3 50-6 16-4 26 1 42 1 24 0 49-4 96-1M0 59q24 1 53-4c24-5 28 1 53-1s48 0 76-2"/>
+      <path d="M-3 68q20-4 46-1c20 2 38-4 61-3s44 2 81 1M0 72q16-5 42-2c27 4 43-4 69-3 21 1 42 4 66 2"/>
+      <path d="M-5 75c29-7 34-1 54 0s34-5 56-5c29 0 34 6 79 1M-3 80c26-9 37-2 59-3m13 0c15-3 25-5 37-3 21 3 38 6 80 2"/>
+      <path d="M-5 85q32-11 62-4c15 2 33-1 47-2 16 0 26 11 47 8s22-5 34-4M0 89c17-3 24-8 45-6s30 4 49 0c20-4 22 8 43 10 19 1 27-5 48-6"/>
+      <path d="M-2 94c30-6 36-8 57-5s30-1 43-1 22 10 42 9 30-9 47-6M-2 99c30-5 41-9 62-6s25-1 39 0c22 3 21 11 44 9 17-1 23-8 42-7"/>
+      <path d="M66 12c8-2 14 8 26 9 8 0 14-4 24-6-8 0-15 2-22 1-10-1-18-7-28-4zM83 14c3 3 10 4 15 4-4 1-10 1-15-2"/>
+      <path d="M43 45c6-3 15-2 21 0-8-1-14 3-21 0zM107 82c12 1 18 12 34 10 10-1 13-5 23-6-10 1-16 3-24 3-15 0-21-9-33-7z"/>
+    </g>
+    <g stroke="#f9d092" stroke-width=".7" opacity=".35">
+      <path d="M0 6q22-2 33 0m8 1q12 0 26-2M5 17q23-3 42-2m42 9q16 2 41-6m10-1q23-2 44-1"/>
+      <path d="M0 33q20 2 39-2m43 2q28-1 49 1m18-1h32M2 45q21 2 40-4m45 2q16-1 29-1m25 2q21 1 41-2"/>
+      <path d="M-2 54q23 0 40-4m51 3q22-1 44-2m15 0h31M-3 70q18-4 34-3m27 5q24-3 42-4m44 5q15 2 36-1"/>
+      <path d="M2 83q23-8 48-4m18 5q16-2 31-3m22 7q11 8 28 4M4 97q19-5 34-6m26 4q18 1 31-1"/>
+    </g>
+  </g>
+</symbol>
+<!-- Original crew portraits, drawn in a shared 160 by 150 coordinate system. -->
+<defs>
+  <linearGradient id="cr-shell" x2=".33" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffae65"/><stop offset=".28" stop-color="#ff7549"/><stop offset=".66" stop-color="#e94c35"/><stop offset="1" stop-color="#94352e"/></linearGradient>
+  <linearGradient id="cr-claw" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#ffb571"/><stop offset=".38" stop-color="#ff7044"/><stop offset=".82" stop-color="#d7452f"/><stop offset="1" stop-color="#953632"/></linearGradient>
+  <linearGradient id="cr-hat" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#496779"/><stop offset=".43" stop-color="#273e52"/><stop offset="1" stop-color="#14283a"/></linearGradient>
+  <linearGradient id="crew-brass" x2=".6" y2="1"><stop stop-color="#fff1b0"/><stop offset=".46" stop-color="#f8ca70"/><stop offset="1" stop-color="#b0793e"/></linearGradient>
+  <linearGradient id="fi-skin" x1=".2" y1="0" x2=".65" y2="1"><stop stop-color="#8de2cb"/><stop offset=".25" stop-color="#57c9b9"/><stop offset=".63" stop-color="#26989b"/><stop offset="1" stop-color="#17697a"/></linearGradient>
+  <linearGradient id="fi-gold" x1=".2" y1="0" x2=".6" y2="1"><stop stop-color="#ffe492"/><stop offset=".4" stop-color="#fac163"/><stop offset="1" stop-color="#d8803d"/></linearGradient>
+  <linearGradient id="fi-scarf" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffac77"/><stop offset=".38" stop-color="#e86e51"/><stop offset="1" stop-color="#a43e38"/></linearGradient>
+</defs>
+<symbol id="portrait-crab" viewBox="0 0 160 150">
+  <g stroke="#573535" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Three pairs of jointed walking legs, behind the carapace. -->
+    <g fill="url(#cr-claw)">
+      <path d="M55 101Q39 107 32 116L24 131Q34 127 41 119L59 114Z"/><path d="M55 109Q45 121 45 132L47 140Q53 131 57 123L67 115Z"/>
+      <path d="M52 99 33 102Q21 104 15 114L14 120Q23 117 30 110L50 110Z"/>
+      <path d="M103 104Q122 107 129 118L134 130Q122 125 118 117L99 114Z"/><path d="M101 113Q114 122 113 132L111 140Q104 133 101 124L94 118Z"/>
+      <path d="M104 99 126 101Q139 107 144 120Q132 117 125 110L108 109Z"/>
+      <!-- Chelae have a separate outer and inner finger for a clean silhouette. -->
+      <path d="M49 98Q29 105 22 94Q18 88 20 79L28 78Q26 88 33 90L48 86Z"/>
+      <path d="M24 86C6 84 3 67 8 55Q10 51 12 48Q13 62 22 65Q27 55 23 41Q35 46 39 58Q47 76 31 84Q28 86 24 86Z"/>
+      <path d="M109 88Q126 92 132 77L141 79Q139 97 125 100L111 98Z"/>
+      <path d="M132 83Q118 79 118 68Q118 56 126 50Q124 61 131 64Q143 56 141 43Q154 53 154 63Q158 80 143 85Z"/>
+    </g>
+    <g fill="none" stroke="#ffba7b" stroke-width="3.2"><path d="M11 59Q9 74 19 79"/><path d="M29 51Q34 55 36 64"/><path d="M148 56Q154 68 147 76"/></g>
+    <g fill="none" stroke="#b94436" stroke-width="2"><path d="M17 80Q23 83 30 78"/><path d="M123 74Q128 81 136 79"/></g>
+    <!-- Curved lower rim gives the shell depth. -->
+    <path fill="url(#cr-shell)" d="M41 81Q43 65 66 62L86 63Q107 60 116 76L123 81L119 85L123 89L118 92Q119 112 102 120Q80 130 59 118Q43 111 40 97L35 91L40 88L36 84Z"/>
+    <path d="M46 101Q57 119 79 120Q96 121 109 111" fill="none" stroke="#f49058" stroke-width="2.4"/>
+    <path d="M47 83Q51 77 58 76M102 73L110 77" fill="none" stroke="#ffb77c" stroke-width="2.8"/>
+    <!-- Tall eye stalks and a half-smile. -->
+    <path d="M62 83Q59 80 59 65L69 63L69 81M87 79L89 61L99 63L95 81" fill="#f47846"/>
+    <path d="M55 63Q55 53 63 52Q74 51 75 62Q77 73 68 76Q57 78 55 67Z" fill="#fff0ca"/>
+    <path d="M83 61Q83 50 93 50Q104 51 105 62Q105 72 96 74Q85 76 83 65Z" fill="#fff0ca"/>
+    <g fill="#203a43" stroke="none"><ellipse cx="68" cy="64" rx="4.7" ry="7"/><ellipse cx="97" cy="62.5" rx="4.8" ry="7"/></g>
+    <g fill="#fffbed" stroke="none"><circle cx="69" cy="61" r="1.8"/><circle cx="98" cy="59.3" r="1.8"/></g>
+    <path d="M68 94Q83 104 99 89Q96 105 84 106Q73 106 68 94Z" fill="#673b39"/>
+    <path d="M76 98Q85 101 92 96" fill="none" stroke="#ffdc9d" stroke-width="2.4"/>
+    <path d="M64 93Q65 90 70 91M97 87Q101 86 103 89" fill="none" stroke="#9c4337" stroke-width="2"/>
+    <g fill="#a94538" opacity=".75" stroke="none"><circle cx="54" cy="91" r="1.6"/><circle cx="59" cy="88" r="1.3"/><circle cx="57" cy="95" r="1.2"/><circle cx="108" cy="85" r="1.4"/><circle cx="112" cy="88" r="1.2"/></g>
+    <!-- Battered navy tricorne with a brass anchor pin. -->
+    <path fill="url(#cr-hat)" stroke="#1a3240" d="M43 52Q51 53 57 50Q56 30 66 23Q78 14 88 21Q97 26 99 39Q109 36 115 29Q119 29 117 38Q114 49 106 56Q81 54 57 63Q48 60 43 52Z"/>
+    <path d="M41 47Q54 54 68 49Q91 41 100 41Q109 36 115 30Q116 39 107 48Q100 52 97 53Q75 53 55 62Q47 59 41 50Z" fill="url(#cr-hat)" stroke="#253846"/>
+    <path d="M43 48Q55 55 70 49Q86 42 99 41Q108 37 115 30" fill="none" stroke="#efbf67" stroke-width="3"/>
+    <path d="M61 39Q65 25 75 24" fill="none" stroke="#67828a" stroke-width="2.4"/>
+    <g transform="translate(82 38) rotate(-12)" stroke="#ffd78b" fill="none" stroke-width="1.8"><circle cy="-5" r="2"/><path d="M0-3V6M-3-1H3M-5 2Q-5 6 0 7Q5 5 5 1"/></g>
+  </g>
+</symbol>
+<symbol id="portrait-fish" viewBox="0 0 160 150">
+  <g stroke="#254951" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Angular golden fins and split tail are behind the fish's face. -->
+    <g fill="url(#fi-gold)">
+      <path d="M75 49Q74 36 80 23L85 32L92 19L96 32L105 24L103 43L94 54Z"/>
+      <path d="M85 111Q92 121 91 132Q80 133 71 120L66 116Z"/>
+      <path d="M108 103Q121 105 129 117Q115 121 99 113Z"/>
+      <path d="M113 78Q123 75 131 65Q139 54 147 54Q147 63 143 75Q141 81 137 84Q144 89 149 104Q132 104 121 96L112 93Z"/>
+    </g>
+    <g stroke="#b27242" fill="none" stroke-width="1.8"><path d="M120 84Q132 75 139 65M119 87Q133 86 140 95M79 117L87 127M93 36L92 47"/></g>
+    <path d="M28 72Q35 53 54 45Q70 36 86 40Q108 43 118 60Q126 73 125 84Q124 101 111 112Q96 124 72 124Q49 124 36 114Q25 108 21 97Q14 96 13 91Q12 84 24 80Z" fill="url(#fi-skin)"/>
+    <path d="M34 103Q43 110 61 109Q76 108 85 113Q95 116 102 114Q88 124 70 122Q45 123 34 109Z" stroke="none" fill="#89d3b0"/>
+    <path d="M90 61Q103 61 112 71" stroke="#94e2c3" fill="none" stroke-width="3"/>
+    <g stroke="#157b84" fill="none" stroke-width="1.7" opacity=".9"><path d="M101 75Q106 79 109 74M111 80Q116 83 118 78M100 83Q106 88 109 83M106 90Q112 93 115 88"/></g>
+    <!-- Swept pectoral fin. -->
+    <path d="M85 94Q94 88 110 92Q106 102 95 105Q88 107 84 104" fill="url(#fi-gold)"/><path d="M88 100L102 96" fill="none" stroke="#bb854d" stroke-width="1.8"/>
+    <path d="M78 88Q84 96 77 103" fill="none" stroke="#1c737b" stroke-width="2.1"/>
+    <!-- Alert eye, patch and sloping strap. -->
+    <path d="M27 76Q26 65 34 60Q44 55 48 64Q52 74 46 81Q40 88 31 84Q28 81 27 76Z" fill="#fff1c8"/>
+    <ellipse cx="35" cy="72" rx="4.7" ry="7" fill="#233640" stroke="none"/><circle cx="34.2" cy="69.5" r="1.8" fill="#fffbed" stroke="none"/>
+    <path d="M35 56Q41 52 47 56" stroke="#395451" fill="none" stroke-width="3"/>
+    <path d="M47 56Q78 63 104 78" fill="none" stroke="#283c48" stroke-width="4.8"/>
+    <path d="M50 60Q63 55 79 64L77 73Q74 83 63 83Q52 82 51 75Z" fill="#263d4b" stroke="#1c313f"/>
+    <path d="M54 62Q64 60 74 65" fill="none" stroke="#62777b" stroke-width="2.2"/>
+    <path d="M20 92Q29 96 41 91Q46 89 49 85Q48 99 35 101Q26 101 22 97" fill="#365357"/>
+    <path d="M21 92Q31 95 40 91" fill="none" stroke="#b0e5c3" stroke-width="2"/>
+    <path d="M46 85Q50 83 52 87" fill="none" stroke="#276c71" stroke-width="1.8"/>
+    <!-- Scarf tails are tied above one ear, with a tiny gold hoop. -->
+    <path d="M97 43Q107 31 119 31Q121 39 116 47Q124 46 130 51Q125 58 110 58Z" fill="url(#fi-scarf)" stroke="#703e3d"/>
+    <path d="M108 42L116 36M114 52L123 51" stroke="#ffa77a" fill="none" stroke-width="2"/>
+    <path d="M31 61Q32 44 45 33Q58 24 75 26Q95 28 110 44L103 56Q86 48 72 47Q54 46 31 61Z" fill="url(#fi-scarf)" stroke="#743f3c"/>
+    <path d="M32 55Q53 39 76 42Q94 43 105 49L103 56Q82 48 66 48Q48 50 31 61Z" fill="#cb5344" stroke="#703e3d" stroke-width="1.7"/>
+    <path d="M42 43Q53 31 67 30" fill="none" stroke="#ffaf80" stroke-width="2.8"/>
+    <g fill="#ffd393" stroke="none"><path d="m57 36 2-3 3 2-2 3Z"/><path d="m79 35 2-2 2 2-2 2Z"/><path d="m88 39 2-3 3 2-2 3Z"/></g>
+    <path d="M105 47Q111 42 115 48Q117 54 111 58Q105 59 103 54Z" fill="url(#fi-scarf)" stroke="#703e3d" stroke-width="2"/>
+    <path d="M101 59Q104 54 108 57Q114 61 110 67Q107 72 102 68Q100 66 100 64" fill="none" stroke="#795537" stroke-width="3.8"/>
+    <path d="M101 59Q105 55 108 59Q112 64 108 68Q103 71 100 64" fill="none" stroke="url(#crew-brass)" stroke-width="2.3"/>
+  </g>
+</symbol>
+<symbol id="treasure" viewBox="0 0 110 80">
+  <defs>
+    <linearGradient id="tc-wood" x2=".4" y2="1"><stop stop-color="#b76c49"/><stop offset=".5" stop-color="#915035"/><stop offset="1" stop-color="#613c32"/></linearGradient>
+    <linearGradient id="tc-brass" x2=".6" y2="1"><stop stop-color="#fff0a8"/><stop offset=".45" stop-color="#f6c269"/><stop offset="1" stop-color="#c58a43"/></linearGradient>
+    <linearGradient id="tc-coins" x2=".4" y2="1"><stop stop-color="#fff3ae"/><stop offset=".45" stop-color="#ffd766"/><stop offset="1" stop-color="#ed9e36"/></linearGradient>
+  </defs>
+  <g transform="rotate(-6 55 42)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Raised lid and its dark, recessed inner face. -->
+    <path d="M18 38Q12 31 15 19Q17 12 23 10L67 8Q78 8 84 16L88 34L75 41Z" fill="url(#tc-wood)" stroke="#3d3533" stroke-width="2.5"/>
+    <path d="M21 17Q23 12 28 12L67 11Q74 10 78 16L82 30L70 34L23 32Z" fill="#704634" stroke="#4d3932" stroke-width="1.8"/>
+    <path d="M18 16Q19 12 24 10L31 10Q24 15 24 21L26 32L20 33Z" fill="url(#tc-brass)" stroke="#6f5339" stroke-width="1.6"/>
+    <path d="M63 9L69 9Q78 9 81 17L84 28L77 30L74 18Q71 12 63 9Z" fill="url(#tc-brass)" stroke="#785537" stroke-width="1.5"/>
+    <path d="M20 35L22 21L70 19L76 35Z" fill="#342f30" stroke="#5d4335" stroke-width="2"/>
+    <path d="M21 34L22 21L70 19L75 31" fill="none" stroke="#e6ad59" stroke-width="2"/>
+    <!-- Small piles of gold have a distinct scalloped silhouette. -->
+    <g fill="url(#tc-coins)" stroke="#93612f" stroke-width="1.3">
+      <ellipse cx="32" cy="33" rx="7" ry="4" transform="rotate(-20 32 33)"/>
+      <circle cx="42" cy="32" r="6"/><circle cx="55" cy="32" r="7"/>
+      <ellipse cx="65" cy="30" rx="5.3" ry="6.5" transform="rotate(26 65 30)"/>
+      <ellipse cx="75" cy="34" rx="7" ry="4"/><ellipse cx="48" cy="37" rx="8" ry="4.1"/>
+      <ellipse cx="35" cy="38" rx="8.5" ry="4.5"/><ellipse cx="62" cy="37" rx="8.5" ry="4.5"/>
+    </g>
+    <path d="M38 31Q40 28 43 28M52 31Q53 27 57 27M61 31Q62 27 65 26" fill="none" stroke="#fff1a5" stroke-width="1.8"/>
+    <!-- Foreshortened right face and brass-bound front boards. -->
+    <path d="M16 35L70 40L90 31L86 60L67 70L19 63Z" fill="url(#tc-wood)" stroke="#3f3530" stroke-width="2.5"/>
+    <path d="M70 40L90 31L86 60L67 70Z" fill="#664130" stroke="#493a31" stroke-width="1.4"/>
+    <path d="M19 47L69 53L88 43M20 56L68 62L87 52" fill="none" stroke="#58392e" stroke-width="1.7"/>
+    <path d="M35 49L44 50M54 59L63 60M37 55L47 56M74 55L81 52" fill="none" stroke="#cc8955" stroke-width="1.15"/>
+    <path d="M23 39L29 40L31 63L25 62ZM60 43L66 44L63 68L57 67Z" fill="url(#tc-brass)" stroke="#795736" stroke-width="1.35"/>
+    <path d="M83 36L88 34L84 60L80 62Z" fill="#d2974c" stroke="#755135" stroke-width="1.2"/>
+    <path d="M16 35L70 40L90 31L90 36L70 46L17 40Z" fill="url(#tc-brass)" stroke="#704e34" stroke-width="1.6"/>
+    <path d="M18 36L69 41L87 33" fill="none" stroke="#fff1a9" stroke-width="1.6"/>
+    <path d="M19 59L67 65L86 56L86 60L67 70L19 63Z" fill="url(#tc-brass)" stroke="#765439" stroke-width="1.3"/>
+    <path d="M39 40L49 41L48 52L43 54L39 51Z" fill="url(#tc-brass)" stroke="#70503a" stroke-width="1.5"/>
+    <path d="M44 44.5Q46.5 44.5 45.3 47L45.5 49L42.7 48.7L43.3 46.7Q42 45.5 44 44.5Z" fill="#584034"/>
+    <g fill="#805a36"><circle cx="26.6" cy="43.5" r=".9"/><circle cx="28.3" cy="59" r=".9"/><circle cx="62.8" cy="48" r=".9"/><circle cx="60.7" cy="63.2" r=".9"/></g>
+  </g>
+  <g fill="#ffe8a1"><path d="M91 5Q92 12 96 15Q90 16 89 22Q88 16 83 14Q89 13 91 5Z"/><path d="M9 27Q10 31 14 32Q10 34 9 38Q8 34 5 33Q8 31 9 27Z"/><path d="M100 37Q101 40 103 41Q100 42 99 45Q99 42 96 41Q99 40 100 37Z"/></g>
+</symbol>
+<!-- The title illustration uses its own gradients and motifs so it can be reused at any size. -->
+<symbol id="title-treasure" viewBox="0 0 440 280">
+  <defs>
+    <radialGradient id="tt-halo"><stop stop-color="#ffe49b" stop-opacity=".34"/><stop offset=".43" stop-color="#ffd16a" stop-opacity=".12"/><stop offset="1" stop-color="#ffe8a5" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tt-gold" x1=".1" y1="0" x2=".75" y2="1"><stop stop-color="#fff4bb"/><stop offset=".27" stop-color="#ffdb7e"/><stop offset=".53" stop-color="#ecae4e"/><stop offset=".76" stop-color="#ca873c"/><stop offset="1" stop-color="#97602e"/></linearGradient>
+    <linearGradient id="tt-coin" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff7b9"/><stop offset=".45" stop-color="#ffdf78"/><stop offset="1" stop-color="#f0b745"/></linearGradient>
+    <linearGradient id="tt-oak" x1=".13" y1="0" x2=".88" y2="1"><stop stop-color="#cc8860"/><stop offset=".26" stop-color="#a75d3d"/><stop offset=".64" stop-color="#88482f"/><stop offset="1" stop-color="#5d3730"/></linearGradient>
+    <linearGradient id="tt-inner" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#5a3c35"/><stop offset=".56" stop-color="#4e362e"/><stop offset="1" stop-color="#a16838"/></linearGradient>
+    <linearGradient id="tt-sand" x1=".18" y1="0" x2=".75" y2="1"><stop stop-color="#8a987d"/><stop offset=".43" stop-color="#596f63"/><stop offset="1" stop-color="#1f5054"/></linearGradient>
+    <linearGradient id="tt-kelp" x1="0" y1="0" x2=".45" y2="1"><stop stop-color="#6bb6a1"/><stop offset=".4" stop-color="#33948a"/><stop offset="1" stop-color="#185f66"/></linearGradient>
+    <linearGradient id="tt-coral" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ff9e79"/><stop offset=".46" stop-color="#e37e66"/><stop offset="1" stop-color="#9d6157"/></linearGradient>
+    <radialGradient id="tt-pearl" cx=".33" cy=".24" r=".85"><stop stop-color="#fff9d9"/><stop offset=".35" stop-color="#d5f0db"/><stop offset=".68" stop-color="#93c4bb"/><stop offset="1" stop-color="#548487"/></radialGradient>
+    <g id="tt-flat-coin">
+      <path d="M-13 0Q-12-5 0-5T13 0L12 3Q10 6-1 6T-13 2Z" fill="#cc8734" stroke="#925b32" stroke-width="1.4"/>
+      <ellipse rx="12.7" ry="4.7" cy="-.5" fill="url(#tt-coin)" stroke="#9a6a35" stroke-width="1.15"/>
+      <ellipse rx="8.7" ry="2.7" cy="-.55" fill="none" stroke="#e1a445" stroke-width=".9"/>
+      <path d="M-9-2Q-3-4 3-3.4M-6 4.2l.2 1m4-1 .1 1m4-.9-.1 1" fill="none" stroke="#fff2a6" stroke-width="1" stroke-linecap="round"/>
+    </g>
+    <g id="tt-upright-coin">
+      <ellipse cx="1.8" cy=".3" rx="10.2" ry="13.6" fill="#ce8a34" stroke="#976132" stroke-width="1.4"/>
+      <ellipse rx="9.7" ry="13.2" fill="url(#tt-coin)" stroke="#936432" stroke-width="1.2"/>
+      <ellipse rx="7" ry="9.9" fill="none" stroke="#ce9341" stroke-width="1"/>
+      <path d="M0-6.3 1.6-1.4 5.1 0 1.5 1.6 0 6.6-1.6 1.5-5.2 0-1.5-1.4Z" fill="#edb34d"/>
+      <path d="M-7.2-5.9Q-5.1-11-1.7-11.2" fill="none" stroke="#fff5ba" stroke-width="1.4" stroke-linecap="round"/>
+    </g>
+    <g id="tt-star"><path d="M0-11Q1-2.4 6.6 0Q1.5 1.8 0 10Q-1 2.4-6.7 0Q-1.5-2 0-11Z" fill="#fff2ab"/><path d="m0-4 1.3 4L0 3.8-1.2 0z" fill="#fffdf1"/></g>
+    <g id="tt-bubble"><circle r="5" fill="#70d1cf" fill-opacity=".13" stroke="#a0d9ce" stroke-opacity=".63" stroke-width=".75"/><path d="M-3-1Q-2.1-3.4.1-3.4" fill="none" stroke="#d2f9e0" stroke-opacity=".8" stroke-width=".8" stroke-linecap="round"/></g>
+  </defs>
+
+  <!-- A pool of filtered light behind the chest, transparent at every edge. -->
+  <ellipse cx="225" cy="131" rx="184" ry="128" fill="url(#tt-halo)"/>
+  <g fill="#ffdf7c" opacity=".075">
+    <path d="M195 147 123 46 169 80ZM211 145 190 19 218 87ZM234 147 271 31 264 108ZM251 152 336 69 290 133Z"/>
+  </g>
+  <g fill="#ffe7a6" opacity=".56">
+    <circle cx="103" cy="80" r="1.5"/><circle cx="328" cy="50" r="1.5"/><circle cx="316" cy="26" r="1.1"/><circle cx="144" cy="40" r="1.2"/><circle cx="207" cy="25" r="1.5"/><circle cx="337" cy="115" r="1"/><circle cx="81" cy="157" r="1.1"/>
+  </g>
+  <g>
+    <use href="#tt-bubble" transform="translate(81 89) scale(1.14)"/><use href="#tt-bubble" transform="translate(88 72) scale(.51)"/>
+    <use href="#tt-bubble" transform="translate(59 121) scale(.49)"/><use href="#tt-bubble" transform="translate(363 90) scale(1.22)"/>
+    <use href="#tt-bubble" transform="translate(355 71) scale(.56)"/><use href="#tt-bubble" transform="translate(380 143) scale(.62)"/>
+  </g>
+
+  <!-- Soft outlines at the edge of the sand keep the illustration at home on the reef. -->
+  <ellipse cx="219" cy="244" rx="167" ry="19" fill="#0c3942" opacity=".23"/>
+  <path d="M45 234Q59 228 88 224Q112 211 138 213L285 210Q329 209 348 219Q376 217 395 228Q378 228 375 231Q397 233 404 238Q379 244 355 245Q343 255 297 255Q256 264 205 258Q155 265 125 254Q98 253 87 246Q54 245 35 238Z" fill="url(#tt-sand)"/>
+  <path d="M59 235Q84 227 114 228M107 250Q129 254 150 252M286 250Q313 248 333 244M358 231Q374 227 384 229" fill="none" stroke="#a5a383" opacity=".55" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M75 238Q98 232 130 234Q154 227 170 228L304 227Q322 228 337 235Q309 247 269 248Q204 255 145 246Q107 245 75 238Z" fill="#214e4d" opacity=".55"/>
+
+  <g fill="url(#tt-kelp)" stroke="#255f63" stroke-linejoin="round" stroke-width="1.4">
+    <path d="M91 227C82 200 60 186 62 165Q64 151 50 137Q68 140 75 160Q78 170 75 177Q76 187 85 196Q96 210 91 227Z"/>
+    <path d="M96 227C95 201 78 182 84 164C90 145 81 138 78 120Q93 128 96 145Q98 151 95 164Q90 180 98 190Q109 209 96 227Z"/>
+    <path d="M98 225Q99 202 105 194Q113 184 111 167Q121 177 118 191Q117 200 110 209Q104 220 98 225Z"/>
+    <path d="M348 224C340 209 343 193 355 180Q373 163 368 143Q385 159 373 181Q350 206 348 224Z"/>
+    <path d="M351 224Q357 209 369 204Q380 199 386 187Q386 207 371 211Q359 217 351 224Z"/>
+    <path d="M346 224C344 211 342 204 337 200C324 188 329 177 323 169Q341 175 340 188Q340 197 346 202Q352 212 346 224Z"/>
+  </g>
+  <g fill="none" stroke="url(#tt-coral)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M81 230Q75 217 78 202Q83 186 78 171M79 207Q66 199 63 190M79 194Q88 188 90 178" stroke-width="5"/>
+    <path d="M67 197Q64 199 59 195M64 192Q67 187 65 183M80 184Q72 179 71 174M87 185Q93 185 96 180" stroke-width="3.2"/>
+    <path d="M333 228Q329 215 336 197Q341 186 336 174M334 206L323 200L319 193M337 195Q346 193 350 183" stroke-width="5.2"/>
+    <path d="M326 201 325 193M336 184Q330 181 330 177M346 189 353 189" stroke-width="3.2"/>
+  </g>
+
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Barrel-vaulted lid with arched oak end, brass hoops and recessed lining. -->
+    <path d="M113 130Q107 113 103 79Q101 55 121 43Q130 37 145 39L281 51Q307 54 317 80L329 121L298 147Z" fill="url(#tt-oak)" stroke="#493b32" stroke-width="3.4"/>
+    <path d="M110 77Q107 58 125 47Q134 41 148 43L278 54Q294 55 306 69Q282 60 266 62Z" fill="#d59864"/>
+    <path d="M115 60Q127 48 145 49L273 60M120 55Q130 46 140 47M151 45l35 3m9 .8 30 2.5m12 1.1 25 2" fill="none" stroke="#f3bb78" stroke-width="1.4"/>
+    <path d="M257 55Q282 51 297 66Q305 75 311 98L317 121L328 118L317 79Q308 56 284 52Z" fill="#835031" stroke="#5a3c2e" stroke-width="1.8"/>
+    <path d="M113 82Q110 54 131 43L147 41Q125 51 123 65Q121 72 122 84Z" fill="url(#tt-gold)" stroke="#7e5838" stroke-width="2"/>
+    <path d="M246 49 261 50Q281 50 293 64Q302 76 303 87L290 90Q287 75 279 67Q268 54 246 49Z" fill="url(#tt-gold)" stroke="#805738" stroke-width="2"/>
+    <path d="M112 86Q111 73 120 66L281 78Q289 79 293 91L302 129L124 123Z" fill="#412f2d" stroke="#6d4834" stroke-width="2"/>
+    <path d="M119 80Q118 77 124 74L278 86Q283 86 285 91L293 121L128 116Z" fill="url(#tt-inner)"/>
+    <path d="M116 85Q113 76 121 68L280 80Q287 82 289 88L298 122" fill="none" stroke="#ffcd78" stroke-width="3.6"/>
+    <path d="m124 91 157 13m-155-4 157 13" fill="none" stroke="#72513d" stroke-width="1.2"/>
+    <circle cx="119" cy="68" r="1.8" fill="#835633"/><circle cx="287" cy="72" r="1.8" fill="#835633"/>
+
+    <!-- The treasure cavity and the overlapping rows of individually struck coins. -->
+    <path d="M88 133 157 107 314 119 337 138 259 175Z" fill="#6e4e30" stroke="#583d2e" stroke-width="3"/>
+    <g>
+      <use href="#tt-upright-coin" transform="translate(139 122) rotate(-47)"/>
+      <use href="#tt-upright-coin" transform="translate(155 117) rotate(-30)"/>
+      <use href="#tt-upright-coin" transform="translate(178 112) rotate(-15)"/>
+      <use href="#tt-upright-coin" transform="translate(198 112) rotate(23)"/>
+      <use href="#tt-upright-coin" transform="translate(220 109) rotate(-8)"/>
+      <use href="#tt-upright-coin" transform="translate(242 115) rotate(27)"/>
+      <use href="#tt-upright-coin" transform="translate(264 119) rotate(47)"/>
+      <use href="#tt-upright-coin" transform="translate(288 121) rotate(61)"/>
+      <use href="#tt-flat-coin" transform="translate(120 130) rotate(-9)"/><use href="#tt-flat-coin" transform="translate(143 132)"/>
+      <use href="#tt-flat-coin" transform="translate(163 127)"/><use href="#tt-flat-coin" transform="translate(184 129) rotate(12)"/>
+      <use href="#tt-flat-coin" transform="translate(208 126)"/><use href="#tt-flat-coin" transform="translate(230 126) rotate(-7)"/>
+      <use href="#tt-flat-coin" transform="translate(253 130)"/><use href="#tt-flat-coin" transform="translate(275 133) rotate(11)"/>
+      <use href="#tt-flat-coin" transform="translate(302 131) rotate(5)"/><use href="#tt-flat-coin" transform="translate(315 136)"/>
+      <use href="#tt-flat-coin" transform="translate(135 137) rotate(5)"/><use href="#tt-flat-coin" transform="translate(158 138)"/>
+      <use href="#tt-flat-coin" transform="translate(182 142) rotate(9)"/><use href="#tt-flat-coin" transform="translate(211 139)"/>
+      <use href="#tt-upright-coin" transform="translate(225 136) rotate(-23)"/>
+      <use href="#tt-flat-coin" transform="translate(246 142)"/><use href="#tt-flat-coin" transform="translate(267 147)"/>
+      <use href="#tt-flat-coin" transform="translate(287 141)"/>
+      <use href="#tt-flat-coin" transform="translate(205 147) rotate(8)"/><use href="#tt-flat-coin" transform="translate(231 151)"/>
+      <use href="#tt-flat-coin" transform="translate(254 154) rotate(-6)"/>
+    </g>
+    <!-- A cut aquamarine and a ruby catch opposite edges of the light. -->
+    <path d="m145 122 4-12 13-6 16 3 7 11-19 18Z" fill="#37b9ac" stroke="#397b72" stroke-width="1.7"/>
+    <path d="m149 110 13-6-4 9-13 9Zm13-6 16 3-8 6-12 .2Z" fill="#a8f2ce"/>
+    <path d="m158 113 12-.1-4 23Zm12 0 8-6 7 11Z" fill="#72dac1"/><path d="m170 113 15 5-19 18Z" fill="#278f8e"/>
+    <path d="m262 126 5-9 12-2 10 8-2 7-15 9Z" fill="#ce535e" stroke="#87494c" stroke-width="1.6"/>
+    <path d="m267 117 12-2-5 8-12 3Z" fill="#ffa294"/><path d="m274 123 15 0-17 16Z" fill="#ee746b"/>
+
+    <!-- Front and side are drawn separately to preserve the three-quarter perspective. -->
+    <path d="M87 133 256 157 336 127 329 207 252 238 97 210Z" fill="url(#tt-oak)" stroke="#463a31" stroke-width="3.5"/>
+    <path d="m256 157 80-30-7 80-77 31z" fill="#78462f" stroke="#513a2e" stroke-width="2"/>
+    <path d="M90 154 254 179 334 149M94 180 253 205 331 176" fill="none" stroke="#583829" stroke-width="3.4"/>
+    <path d="m94 156 160 25 78-30M96 182l157 25 77-29" fill="none" stroke="#c27b4d" stroke-width="1.25"/>
+    <path d="M99 148q23 6 32 5m-18 11q12 0 25 3t20 5m-9-21 22 5m27 9q15 3 28 3m-74 13q13 0 25 5m24 3q12 1 19 4m-89-2q10 3 13 3m9 2q20 1 35 6m11 7q13 1 28 5m54-46 31-11m-43 31q14-7 25-9m-29 18 16-5m-8 21 18-7" fill="none" stroke="#d18d58" stroke-opacity=".74" stroke-width="1.25"/>
+    <path d="M130 171q16 3 25 4m44 25q15 1 28 7m47-26 22-7" fill="none" stroke="#65412e" stroke-width="1.1"/>
+    <!-- Riveted metal straps, raised lip and a diamond-profile brass lock. -->
+    <path d="m103 142 17 2 9 72-18-3zM226 159l17 2-1 72-19-3z" fill="url(#tt-gold)" stroke="#835830" stroke-width="2"/>
+    <path d="m107 144 3 .6 8 66-3-.6zm122 17 2.5.5-1 66-2.5-.5z" fill="#ffdf95" opacity=".8"/>
+    <path d="m312 141 12-5-5 76-13 5z" fill="#c68b44" stroke="#815730" stroke-width="1.9"/>
+    <path d="m88 131 168 24 81-30-1 11-80 32-167-25z" fill="url(#tt-gold)" stroke="#795231" stroke-width="2.3"/>
+    <path d="m91 133 165 24 77-28" fill="none" stroke="#ffedaa" stroke-width="2.4"/>
+    <path d="m96 201 155 26 79-30-1 11-77 31-155-28Z" fill="url(#tt-gold)" stroke="#7b5431" stroke-width="2"/>
+    <path d="m100 203 151 26 77-30" fill="none" stroke="#ffe098" stroke-width="1.8"/>
+    <path d="m158 142 29 4-1 24-14 10-14-14Z" fill="url(#tt-gold)" stroke="#6e482d" stroke-width="2.4"/>
+    <path d="m161 145 23 3-.5 18.8-11 8.2-11.8-10.1Z" fill="none" stroke="#ffe7a0" stroke-width="1.2"/>
+    <path d="M172 151q5 0 4.5 4.5-.2 2.3-2.5 3.2l1.2 6.4-6.7-1.1 2.2-5.8q-2.4-1.4-2.1-3.9.3-3.2 3.4-3.3Z" fill="#5d4432"/>
+    <g fill="#906838" stroke="#fbd187" stroke-width=".8">
+      <circle cx="113" cy="153" r="2.2"/><circle cx="119" cy="201" r="2.2"/><circle cx="235" cy="170" r="2.2"/><circle cx="232" cy="220" r="2.2"/>
+      <circle cx="319" cy="149" r="1.8"/><circle cx="315" cy="198" r="1.8"/>
+    </g>
+    <!-- A pearl strand spills over the side. -->
+    <path d="M276 137q18-4 19 6 0 11-9 23t-13 25" fill="none" stroke="#75614d" stroke-width="1.5"/>
+    <g fill="url(#tt-pearl)" stroke="#658b83" stroke-width=".7">
+      <circle cx="278" cy="136" r="3.1"/><circle cx="284" cy="135.5" r="3.2"/><circle cx="290" cy="136.9" r="3.4"/>
+      <circle cx="294.3" cy="141.2" r="3.7"/><circle cx="294.4" cy="148" r="3.6"/><circle cx="291.7" cy="154.3" r="3.6"/>
+      <circle cx="288.1" cy="160.4" r="3.7"/><circle cx="284.1" cy="166.1" r="3.65"/><circle cx="280.3" cy="172" r="3.6"/>
+      <circle cx="276.6" cy="178.3" r="3.8"/><circle cx="273.9" cy="185.2" r="3.8"/>
+    </g>
+  </g>
+
+  <!-- Spilled doubloons, a starfish and bits of shell in the foreground. -->
+  <g>
+    <use href="#tt-flat-coin" transform="translate(111 226) rotate(-8)"/>
+    <use href="#tt-flat-coin" transform="translate(111 222) rotate(-5)"/>
+    <use href="#tt-flat-coin" transform="translate(110 218) rotate(-9)"/>
+    <use href="#tt-flat-coin" transform="translate(131 229) rotate(11) scale(.9)"/>
+    <use href="#tt-flat-coin" transform="translate(145 235) rotate(-9) scale(.9)"/>
+    <use href="#tt-upright-coin" transform="translate(129 220) rotate(45) scale(.76)"/>
+    <use href="#tt-flat-coin" transform="translate(264 241) rotate(-7) scale(.82)"/>
+    <use href="#tt-flat-coin" transform="translate(314 224) rotate(10) scale(.78)"/>
+  </g>
+  <path d="m324 229 5 6 13-1-8 7 2 8-9-5-11 5 4-9-7-4 11-1z" fill="#e68b69" stroke="#9a6858" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="m324 232 3 7 10-3m-10 3-8 7m8-7 6 6" fill="none" stroke="#ffc09a" stroke-width="1.2" stroke-linecap="round"/>
+  <g fill="#c9b894" opacity=".75"><ellipse cx="84" cy="234" rx="2.6" ry="1"/><ellipse cx="167" cy="247" rx="2.8" ry="1.1"/><ellipse cx="175" cy="245" rx="1.5" ry=".8"/><ellipse cx="298" cy="246" rx="2.1" ry=".8"/><ellipse cx="364" cy="237" rx="2.6" ry="1.2"/><ellipse cx="373" cy="236" rx="1.4" ry=".7"/></g>
+  <g>
+    <use href="#tt-star" transform="translate(106 100) scale(.73)"/><use href="#tt-star" transform="translate(166 91) scale(.77)"/>
+    <use href="#tt-star" transform="translate(236 94) scale(.9)"/><use href="#tt-star" transform="translate(311 61) scale(1.12)"/>
+    <use href="#tt-star" transform="translate(332 90) scale(.47)"/><use href="#tt-star" transform="translate(267 169) scale(.55)"/>
+  </g>
+</symbol>
+<!-- Small navigation symbols share the same stroke weight as the original HUD. -->
+<symbol id="gear" viewBox="0 0 24 24">
+  <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+    <path d="m9.5 4 .5-2h4l.5 2 1.8 1 2-.6 2 3.4-1.7 1.5v2.1l1.7 1.5-2 3.5-2-.7-1.8 1-.5 2h-4l-.5-2-1.8-1-2 .7-2-3.5 1.7-1.5V9.3L3.7 7.8l2-3.4 2 .6z" transform="translate(0 1.2)"/>
+    <circle cx="12" cy="11.8" r="3.3"/>
+  </g>
+</symbol>
+<symbol id="solo-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7.1" r="3.6"/><path d="M4.7 20v-1.4c0-3.4 3.3-5.4 7.3-5.4s7.3 2 7.3 5.4V20"/></g></symbol>
+<symbol id="duo-icon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8.8" cy="7.2" r="3.25"/><path d="M2.4 20v-1.8c0-2.9 3-4.9 6.4-4.9s6.5 2 6.5 4.9V20M15 4.1a3.2 3.2 0 0 1 .1 6.3m2.3 3.2c2.5.7 4.1 2.3 4.1 4.7V20"/></g></symbol>
+<symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6.7 3.5a1.1 1.1 0 0 0-1.7.9v15.2a1.1 1.1 0 0 0 1.7.9l12.9-7.6a1.1 1.1 0 0 0 0-1.8z"/></symbol>
+<symbol id="pause-icon" viewBox="0 0 24 24"><g fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></g></symbol>
+<symbol id="note" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 16V5.5L20 3v11M9 8.5 20 6"/><ellipse cx="6" cy="17.6" rx="3" ry="2.5"/><ellipse cx="17" cy="15.8" rx="3" ry="2.5"/></g></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="checked" viewBox="0 0 24 24"><path d="m5 12 4.6 4.7L19.2 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- Decorative artwork stays outside the focus order and cannot intercept taps. -->
+  <div class="ocean" aria-hidden="true">
+    <div class="sunbeams"></div>
+    <div class="seascape">
+<!-- Panoramic reef illustration. Most of the water is transparent so the
+     animated light rays and bubbles behind the reef remain visible. -->
+<svg class="reef-scene" width="100%" height="100%" viewBox="0 0 1440 900"
+     preserveAspectRatio="none" aria-hidden="true" focusable="false"
+     xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="reef-distance" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#124955"/><stop offset="1" stop-color="#0b343e"/>
+    </linearGradient>
+    <linearGradient id="reef-floor" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#10414a"/><stop offset=".56" stop-color="#0a3039"/><stop offset="1" stop-color="#082934"/>
+    </linearGradient>
+    <linearGradient id="reef-front" x2=".2" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#0d3842"/><stop offset="1" stop-color="#041e2a"/>
+    </linearGradient>
+    <linearGradient id="reef-kelp" x1="0" y1="1" x2=".45" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#103a41"/><stop offset=".47" stop-color="#1b524e"/><stop offset="1" stop-color="#38736a"/>
+    </linearGradient>
+    <linearGradient id="reef-coral" x1=".2" y1="1" x2=".8" y2="0" gradientUnits="objectBoundingBox">
+      <stop stop-color="#473e48"/><stop offset=".55" stop-color="#845957"/><stop offset="1" stop-color="#a16c60"/>
+    </linearGradient>
+    <g id="reef-fish">
+      <path d="M0 0Q7 -8 19 -2L24 -6L23 4L18 2Q8 9 0 0Z"/>
+      <path d="M8 -3L10 -7L15 -3M9 3L13 6L14 3"/>
+    </g>
+    <!-- Broad, curling kelp blades and their hairline midribs. -->
+    <g id="reef-leaves">
+      <path d="M0 0C-14 -27 -40 -47 -38 -80C-37 -103 -54 -114 -53 -136C-49 -126 -39 -124 -35 -114C-27 -98 -33 -85 -24 -68C-17 -55 -13 -58 -10 -43C-8 -28 -4 -11 0 0Z"/>
+      <path d="M0 1C-2 -31 4 -56 15 -83C28 -115 6 -125 18 -164C20 -174 32 -180 31 -199C39 -181 26 -165 27 -153C27 -135 40 -133 35 -112C31 -90 19 -87 14 -67C11 -50 4 -24 0 1Z"/>
+      <path d="M1 0C9 -25 17 -46 32 -57C50 -71 53 -77 56 -91C59 -104 73 -106 79 -119C79 -104 75 -96 68 -91C60 -83 66 -79 55 -64C45 -51 34 -55 22 -36C15 -27 7 -8 1 0Z"/>
+      <path d="M-2 1C-6 -24 -16 -37 -19 -58C-21 -77 -15 -80 -23 -100C-30 -113 -28 -134 -23 -148C-22 -132 -19 -130 -16 -121C-13 -112 -18 -112 -11 -96C-1 -72 -11 -65 -8 -47C-6 -32 -5 -17 -2 1Z"/>
+      <path d="M2 1C14 -12 22 -31 41 -38C56 -43 63 -39 79 -54C71 -36 57 -31 45 -30C29 -28 15 -11 2 1Z"/>
+    </g>
+    <g id="reef-leaf-veins" fill="none" stroke-linecap="round" stroke-width="1.45" opacity=".52">
+      <path d="M1 -5C4 -32 10 -61 22 -86C41 -125 17 -133 25 -156M-2 -6C-10 -35 -25 -54 -30 -70C-37 -86 -31 -98 -39 -112M5 -8Q21 -47 40 -55C60 -68 53 -79 66 -93M-3 -13Q-15 -43 -15 -63M8 -10Q28 -32 46 -34"/>
+    </g>
+    <!-- A rounded branching coral is built from joined tapered silhouettes. -->
+    <g id="reef-branch" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="9" d="M0 2C1 -15 5 -28 1 -44S-8 -72 -7 -94"/>
+      <path stroke-width="6.2" d="M1 -38C-7 -50 -19 -51 -26 -63S-29 -78 -34 -88M0 -25C9 -36 22 -36 26 -52S28 -67 36 -74M-5 -63C4 -72 9 -76 10 -89S11 -101 15 -107M-8 -83C-18 -88 -18 -96 -19 -103"/>
+      <path stroke-width="4.6" d="M-25 -62C-35 -63 -40 -67 -42 -73M-29 -75Q-24 -80 -26 -87M24 -48C34 -51 40 -56 41 -61M28 -60C22 -65 22 -71 24 -75M-7 -76Q-14 -77 -16 -83M8 -84C15 -87 18 -92 18 -96M10 -97Q5 -101 5 -107M-19 -96L-25 -100M0 -13C-9 -20 -15 -19 -21 -26S-29 -34 -30 -41"/>
+      <path stroke-width="3.7" d="M-18 -24Q-22 -32 -19 -39M-37 -68Q-38 -74 -36 -79M34 -54Q33 -61 35 -64M-7 -91Q-3 -97 -5 -104"/>
+    </g>
+    <g id="reef-grass">
+      <path d="M0 0Q-18 -28 -17 -57Q-9 -47 -9 -36Q-8 -19 0 0ZM-1 0Q-8 -32 4 -74Q6 -62 1 -41Q-4 -12 -1 0ZM0 0Q5 -32 23 -48Q23 -39 14 -28Q6 -16 0 0ZM-2 0Q-20 -14 -30 -37Q-20 -33 -15 -22Q-9 -11 -2 0ZM1 0Q17 -14 31 -16Q23 -9 14 -7Z"/>
+    </g>
+    <g id="reef-stone">
+      <path d="M0 0L4 -12L17 -22L33 -24L44 -16L55 -11L61 0Z" fill="#113b44"/>
+      <path d="M4 -12L17 -22L33 -24L26 -17L18 -14L14 -6Z" fill="#20515a"/>
+      <path d="M33 -24L44 -16L55 -11L44 -11L36 -16L27 -16Z" fill="#184852"/>
+      <path d="M5 -12L16 -7L19 0H0Z" fill="#102e3a"/>
+    </g>
+  </defs>
+
+  <!-- Distant schools drift at the edges of the water column. -->
+  <g fill="#68a5aa" opacity=".26">
+    <use href="#reef-fish" transform="translate(128 351) rotate(-7) scale(.70)"/>
+    <use href="#reef-fish" transform="translate(163 333) rotate(-7) scale(.55)"/>
+    <use href="#reef-fish" transform="translate(164 366) rotate(-9) scale(.68)"/>
+    <use href="#reef-fish" transform="translate(196 348) rotate(-7) scale(.77)"/>
+    <use href="#reef-fish" transform="translate(211 373) rotate(-10) scale(.45)"/>
+    <use href="#reef-fish" transform="translate(94 374) rotate(-8) scale(.45)"/>
+  </g>
+  <g fill="#66a0a7" opacity=".22">
+    <use href="#reef-fish" transform="translate(1218 525) scale(-.75 .75) rotate(-8)"/>
+    <use href="#reef-fish" transform="translate(1258 543) scale(-.58 .58)"/>
+    <use href="#reef-fish" transform="translate(1250 513) scale(-.48 .48) rotate(-4)"/>
+    <use href="#reef-fish" transform="translate(1284 527) scale(-.76 .76) rotate(-8)"/>
+    <use href="#reef-fish" transform="translate(1310 555) scale(-.42 .42)"/>
+  </g>
+
+  <!-- The horizon and rear plants use low contrast to create depth. -->
+  <g fill="url(#reef-distance)" opacity=".52">
+    <path d="M0 704Q53 694 95 723Q142 730 168 752Q205 748 264 784Q339 787 399 809Q462 806 495 821Q617 810 716 833Q883 810 964 813Q1040 793 1126 798Q1230 766 1269 775Q1345 735 1387 727Q1414 706 1440 713V900H0Z"/>
+  </g>
+  <g fill="#1d5960" opacity=".43">
+    <use href="#reef-leaves" transform="translate(24 755) scale(.93 .89) rotate(8)"/>
+    <use href="#reef-grass" transform="translate(115 739) scale(.7 .88)"/>
+    <use href="#reef-grass" transform="translate(231 783) scale(.63 .7)"/>
+    <use href="#reef-leaves" transform="translate(1406 749) scale(-.68 .82)"/>
+    <use href="#reef-grass" transform="translate(1316 778) scale(1.1 1.17)"/>
+    <use href="#reef-grass" transform="translate(1032 814) scale(.56 .52)"/>
+  </g>
+  <g color="#22545a" opacity=".65">
+    <use href="#reef-branch" transform="translate(179 768) rotate(10) scale(.57 .54)"/>
+    <use href="#reef-branch" transform="translate(1240 789) rotate(-3) scale(-.75 .76)"/>
+  </g>
+
+  <path d="M0 782Q75 763 100 782Q156 779 204 809Q244 806 307 836Q362 828 424 845Q492 858 566 850Q655 842 722 858Q774 850 824 858Q915 843 989 844Q1060 831 1110 839Q1180 803 1246 808Q1314 769 1365 779Q1410 752 1440 762V900H0Z" fill="url(#reef-floor)"/>
+  <g fill="#28616a" opacity=".40">
+    <path d="M104 789Q169 790 202 811Q150 796 104 789ZM218 818Q269 818 300 837Q249 823 218 818ZM387 848Q421 844 459 854Q420 850 387 848ZM823 862Q867 855 905 857Q862 861 823 862ZM1111 843Q1163 816 1215 815Q1160 826 1111 843ZM1264 808Q1304 782 1353 783Q1302 791 1264 808Z"/>
+  </g>
+
+  <!-- Foreground plants, painted rocks, and small sand marks. -->
+  <g>
+    <g transform="translate(74 845) rotate(-10) scale(.95 1.05)">
+      <use href="#reef-leaves" fill="url(#reef-kelp)"/>
+      <use href="#reef-leaf-veins" stroke="#619080"/>
+    </g>
+    <g transform="translate(1411 840) scale(-1.14 1.26) rotate(-5)">
+      <use href="#reef-leaves" fill="url(#reef-kelp)"/>
+      <use href="#reef-leaf-veins" stroke="#619080"/>
+    </g>
+    <g color="#965e57">
+      <use href="#reef-branch" transform="translate(15 852) rotate(-18) scale(.98 .91)"/>
+      <use href="#reef-branch" transform="translate(1320 858) rotate(-19) scale(-.78 .78)"/>
+    </g>
+    <g color="#724e50">
+      <use href="#reef-branch" transform="translate(36 854) rotate(24) scale(.65 .59)"/>
+      <use href="#reef-branch" transform="translate(1346 863) rotate(3) scale(.52 .65)"/>
+    </g>
+    <g fill="#205451">
+      <use href="#reef-grass" transform="translate(113 844) rotate(4) scale(.9 1.05)"/>
+      <use href="#reef-grass" transform="translate(1278 855) scale(-.78 .81)"/>
+      <use href="#reef-grass" transform="translate(1158 861) scale(.6 .58)"/>
+    </g>
+    <use href="#reef-stone" transform="translate(43 853) scale(1.48 1.2)"/>
+    <use href="#reef-stone" transform="translate(109 860) scale(1.25 .8)"/>
+    <use href="#reef-stone" transform="translate(207 864) scale(.54 .43)"/>
+    <use href="#reef-stone" transform="translate(1210 864) scale(1.14 .8)"/>
+    <use href="#reef-stone" transform="translate(1378 854) scale(-1.85 1.3)"/>
+    <use href="#reef-stone" transform="translate(1410 848) scale(1.2 1.4)"/>
+  </g>
+  <path d="M0 839Q49 827 91 850Q154 844 186 859Q224 860 245 869Q336 862 393 884Q527 875 631 890Q769 884 845 890Q954 876 1037 884Q1131 862 1209 869Q1261 846 1317 853Q1399 824 1440 835V900H0Z" fill="url(#reef-front)"/>
+  <g fill="#1e4e55" opacity=".8">
+    <ellipse cx="163" cy="864" rx="5" ry="1.4"/><ellipse cx="176" cy="868" rx="2.2" ry="1"/>
+    <ellipse cx="299" cy="877" rx="6" ry="1"/><ellipse cx="309" cy="880" rx="2" ry="1"/>
+    <ellipse cx="858" cy="880" rx="5" ry=".9"/><ellipse cx="1100" cy="879" rx="7" ry="1.2"/>
+    <ellipse cx="1115" cy="881" rx="2" ry="1"/><ellipse cx="1296" cy="863" rx="5" ry="1.3"/>
+  </g>
+  <g fill="#0b3039">
+    <use href="#reef-leaves" transform="translate(-10 911) rotate(-7) scale(.93 .79)"/>
+    <use href="#reef-grass" transform="translate(1428 909) scale(-1.8 1.5)"/>
+    <use href="#reef-grass" transform="translate(109 904) rotate(14) scale(.87 .65)"/>
+  </g>
+</svg>
+    </div>
+    <div class="bubbles">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="nav-inner">
+      <div class="wordmark"><svg class="brand-icon" aria-hidden="true"><use href="#helm"/></svg>Sunken Arcade</div>
+      <nav class="toolbar" aria-label="Game controls">
+        <button class="control" id="rules" type="button"><svg aria-hidden="true"><use href="#help"/></svg>How to play</button>
+        <button class="control game-control" id="gameSettings" type="button" aria-label="Settings" hidden><svg aria-hidden="true"><use href="#gear"/></svg><span>Settings</span></button>
+        <button class="control restart game-control" id="pauseGame" type="button" aria-label="Pause game" hidden><svg aria-hidden="true"><use href="#pause-icon"/></svg><span>Pause</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="titleScreen" class="lobby" aria-labelledby="gameTitle">
+      <div class="title-artwork">
+        <div class="lobby-insignia" aria-hidden="true"><span></span><svg><use href="#helm"/></svg><span></span></div>
+        <h1 id="gameTitle">Treasure Hunt</h1>
+        <p class="subtitle"><span aria-hidden="true">◆</span> Memory Game <span aria-hidden="true">◆</span></p>
+        <svg class="hero-treasure" viewBox="0 0 440 280" aria-hidden="true"><use href="#title-treasure"/></svg>
+      </div>
+      <div class="launch-panel">
+        <fieldset class="lobby-field">
+          <legend>Players</legend>
+          <div class="crew-choices">
+            <label class="pick"><input type="radio" name="players" value="1"><span class="crew-option"><svg aria-hidden="true"><use href="#solo-icon"/></svg>Single Player</span></label>
+            <label class="pick"><input type="radio" name="players" value="2" checked><span class="crew-option"><svg aria-hidden="true"><use href="#duo-icon"/></svg>2 Players</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="lobby-field">
+          <legend>Game mode</legend>
+          <div class="mode-choices">
+            <label class="pick"><input type="radio" name="mode" value="classic" checked>
+              <span class="mode-option"><span class="card-pair" aria-hidden="true"><i>🐠</i><i>🐠</i></span>
+                <span class="option-copy"><b>Classic</b><small>Match two pictures</small></span>
+                <span class="selection-dot" aria-hidden="true"></span></span>
+            </label>
+            <label class="pick"><input type="radio" name="mode" value="vocabulary">
+              <span class="mode-option"><span class="card-pair" aria-hidden="true"><i>🐠</i><i class="example-word">Fish</i></span>
+                <span class="option-copy"><b>Vocabulary</b><small>Match a picture to its word</small></span>
+                <span class="selection-dot" aria-hidden="true"></span></span>
+            </label>
+          </div>
+        </fieldset>
+        <button class="launch-button" type="button" id="play"><svg aria-hidden="true"><use href="#play-icon"/></svg>Play</button>
+        <button class="settings-link" type="button" id="titleSettings"><svg aria-hidden="true"><use href="#gear"/></svg>Settings<span class="little-divider" aria-hidden="true"></span><span id="levelReadout">Normal</span></button>
+      </div>
+    </section>
+    <section id="gameScreen" aria-label="Current hunt" hidden>
+    <header class="hero">
+      <div class="crest" aria-hidden="true"><span></span><svg viewBox="0 0 110 80"><use href="#treasure"/></svg><span></span></div>
+      <h1>Treasure Hunt</h1>
+      <p class="subtitle"><span aria-hidden="true">◆</span><span id="gameModeHeading">Classic</span><span aria-hidden="true">◆</span></p>
+    </header>
+
+    <div class="arena">
+      <section class="player is-active" id="player0" data-name="Captain Claw" aria-labelledby="name0">
+        <div class="porthole">
+          <div class="port-water"></div>
+          <svg class="avatar" viewBox="0 0 160 150" aria-hidden="true"><use href="#portrait-crab"/></svg>
+        </div>
+        <div class="identity"><div class="player-label"><i></i><span id="seat0">Player 1</span></div><h2 id="name0">Captain Claw</h2></div>
+        <div class="score"><span class="score-label">Score</span><strong id="score0">0</strong></div>
+      </section>
+
+      <section class="game" aria-label="Treasure hunt board">
+        <div class="console">
+          <header class="hud" aria-label="Round statistics">
+            <div class="stat"><span class="stat-icon"><svg aria-hidden="true"><use href="#clock"/></svg></span><div><span class="stat-label">Timer</span><strong id="time" role="timer" aria-label="Elapsed time">00:00</strong></div></div>
+            <div class="stat"><span class="stat-icon"><svg aria-hidden="true"><use href="#cards"/></svg></span><div><span class="stat-label">Moves</span><strong id="moves">0</strong></div></div>
+            <div class="stat"><span class="stat-icon"><svg aria-hidden="true"><use href="#gem"/></svg></span><div><span class="stat-label">Pairs</span><strong id="pairs">0 / 8</strong></div></div>
+          </header>
+          <div id="board" class="board" role="group" aria-label="Sixteen treasure cards"></div>
+        </div>
+        <div class="turn"><span class="turn-marker" aria-hidden="true"></span><span id="turnText">Captain Claw’s turn</span></div>
+      </section>
+
+      <section class="player" id="player1" data-name="Pirate Finn" aria-labelledby="name1">
+        <div class="porthole">
+          <div class="port-water"></div>
+          <svg class="avatar" viewBox="0 0 160 150" aria-hidden="true"><use href="#portrait-fish"/></svg>
+        </div>
+        <div class="identity"><div class="player-label"><i></i><span id="seat1">Player 2</span></div><h2 id="name1">Pirate Finn</h2></div>
+        <div class="score"><span class="score-label" id="score1Label">Score</span><strong id="score1">0</strong></div>
+      </section>
+    </div>
+    </section>
+    <p class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></p>
+    <noscript><p class="no-script">Enable JavaScript to deal the cards and play.</p></noscript>
+  </main>
+
+  <dialog class="modal settings-modal" id="settingsDialog" aria-labelledby="settingsTitle">
+    <header class="modal-header"><h2 id="settingsTitle">Settings</h2><button class="icon-button close-settings" type="button" aria-label="Close settings"><svg aria-hidden="true"><use href="#cross"/></svg></button></header>
+    <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+      <button type="button" role="tab" id="tabAudio" aria-controls="audioPanel" aria-selected="true">Audio</button>
+      <button type="button" role="tab" id="tabLevel" aria-controls="levelPanel" aria-selected="false" tabindex="-1">Difficulty</button>
+    </div>
+    <section id="audioPanel" role="tabpanel" aria-labelledby="tabAudio">
+      <label class="setting-label" for="musicTrack">Background music</label>
+      <div class="track-picker">
+        <select id="musicTrack">
+          <option value="off">Music off</option>
+          <option value="lagoon">Lantern Lagoon</option>
+          <option value="cove">Moonlit Cove</option>
+          <option value="voyage">The Gilded Voyage</option>
+        </select>
+        <button type="button" class="preview-button" id="musicPreview" aria-pressed="false"><svg aria-hidden="true"><use href="#play-icon"/></svg><span>Preview</span></button>
+      </div>
+      <p class="track-description" id="trackDescription"></p>
+      <label class="volume-label" for="musicVolume">Music volume <output id="volumeValue" for="musicVolume">45%</output></label>
+      <input id="musicVolume" type="range" min="0" max="100" value="45">
+      <label class="master-switch"><span>Sound effects</span><input type="checkbox" id="effectsEnabled" checked><span class="switch-art" aria-hidden="true"></span></label>
+      <fieldset class="event-options" id="eventsPanel">
+        <legend>Sound events</legend>
+        <div class="event-grid">
+          <label><input type="checkbox" data-event="flip">Card flip</label>
+          <label><input type="checkbox" data-event="match">Pair found</label>
+          <label><input type="checkbox" data-event="miss">Missed pair</label>
+          <label><input type="checkbox" data-event="turn">Turn change</label>
+          <label><input type="checkbox" data-event="win">Victory</label>
+        </div>
+      </fieldset>
+    </section>
+    <section id="levelPanel" role="tabpanel" aria-labelledby="tabLevel" hidden>
+      <div class="level-intro">Choose how long you can study a missed pair before the cards shake and turn back over.</div>
+      <fieldset class="levels"><legend class="sr-only">Difficulty level</legend>
+        <label class="pick"><input type="radio" name="level" value="beginner"><span class="level-option"><span class="level-bars" aria-hidden="true">▂</span><span><b>Beginner</b><small>1.8 seconds</small></span><span class="selection-dot"></span></span></label>
+        <label class="pick"><input type="radio" name="level" value="normal" checked><span class="level-option"><span class="level-bars" aria-hidden="true">▂▅</span><span><b>Normal</b><small>1 second</small></span><span class="selection-dot"></span></span></label>
+        <label class="pick"><input type="radio" name="level" value="high"><span class="level-option"><span class="level-bars" aria-hidden="true">▂▅▇</span><span><b>High</b><small>0.45 seconds</small></span><span class="selection-dot"></span></span></label>
+      </fieldset>
+    </section>
+    <footer class="settings-footer"><button type="button" class="gold-button close-settings">Done</button></footer>
+  </dialog>
+
+  <dialog class="modal pause-modal" id="pauseDialog" aria-labelledby="pauseTitle">
+    <svg class="dialog-crest" viewBox="0 0 110 80" aria-hidden="true"><use href="#treasure"/></svg>
+    <h2 id="pauseTitle">Game paused</h2>
+    <p id="pauseSummary"></p>
+    <button class="launch-button" type="button" id="continueGame" autofocus><svg aria-hidden="true"><use href="#play-icon"/></svg>Resume</button>
+    <div class="pause-actions"><button class="control" id="restart" type="button">New game</button><button class="control" id="exitGame" type="button">Title screen</button></div>
+  </dialog>
+  <dialog class="modal" id="rulesDialog" aria-labelledby="rulesTitle">
+    <svg class="dialog-crest" viewBox="0 0 110 80" aria-hidden="true"><use href="#treasure"/></svg>
+    <h2 id="rulesTitle">How to play</h2>
+    <p id="rulePlayers">Captain Claw and Pirate Finn take turns on the same device. Find the most pairs to win.</p>
+    <ol class="rules-list">
+      <li><strong id="ruleMode">Turn over two cards.</strong> Each pair of flips counts as one move.</li>
+      <li id="ruleMatch"></li>
+      <li id="ruleMiss"></li>
+    </ol>
+    <button class="gold-button" type="button" id="closeRules" autofocus>Got it</button>
+  </dialog>
+
+  <dialog class="modal winner" id="winDialog" aria-labelledby="winTitle" aria-describedby="winMessage">
+    <div id="burst" aria-hidden="true"></div>
+    <svg class="dialog-crest" viewBox="0 0 110 80" aria-hidden="true"><use href="#treasure"/></svg>
+    <h2 id="winTitle">Treasure recovered!</h2>
+    <p id="winMessage"></p>
+    <div class="results"><div><span>Time</span><strong id="winTime">00:00</strong></div><div><span>Moves</span><strong id="winMoves">0</strong></div></div>
+    <button class="gold-button" type="button" id="playAgain" autofocus>Play again</button>
+    <button class="dialog-link" type="button" id="winHome">Title screen</button>
+  </dialog>
+
+  <script>
+/* Original instrumental scores and game cues. All sound is synthesized locally.
+   Call unlock() from a tap or key press to respect browser autoplay controls. */
+(() => {
+  'use strict';
+
+  // Each melody entry is [eighth-note position, MIDI pitch, length in eighths].
+  // The eight-bar phrases return to their opening harmony at the loop boundary.
+  const scores = {
+    lagoon: {
+      bpm: 80, steps: 8, lead: 'glass',
+      chords: [
+        [50, 57, 61, 66], [47, 54, 57, 62], [43, 55, 59, 66], [45, 57, 62, 64],
+        [54, 57, 61, 64], [47, 54, 57, 62], [43, 55, 59, 62], [45, 55, 61, 64]
+      ],
+      melody: [
+        [[0, 73, 2], [3, 69, 1], [5, 66, 2]], [[1, 69, 1], [3, 71, 2], [6, 74, 1]],
+        [[0, 78, 2], [4, 74, 1], [6, 71, 1]], [[1, 69, 3], [6, 76, 1]],
+        [[0, 73, 2], [3, 69, 1], [5, 76, 2]], [[1, 74, 2], [4, 71, 1], [6, 69, 1]],
+        [[0, 67, 2], [3, 71, 2], [6, 74, 1]], [[0, 73, 2], [4, 69, 2]]
+      ]
+    },
+    cove: {
+      bpm: 64, steps: 6, lead: 'flute',
+      chords: [
+        [48, 55, 59, 64], [45, 52, 55, 60], [41, 53, 57, 64], [43, 55, 59, 62],
+        [40, 52, 55, 62], [45, 52, 57, 60], [41, 53, 57, 62], [43, 53, 59, 62]
+      ],
+      melody: [
+        [[1, 76, 3], [5, 74, 1]], [[0, 72, 3], [4, 69, 2]],
+        [[1, 72, 2], [4, 76, 2]], [[0, 74, 4]],
+        [[1, 71, 2], [4, 74, 2]], [[0, 76, 3], [4, 72, 2]],
+        [[0, 69, 3], [4, 72, 1]], [[0, 71, 3], [4, 67, 1]]
+      ]
+    },
+    voyage: {
+      bpm: 116, steps: 6, lead: 'fiddle',
+      chords: [
+        [50, 57, 62, 65], [48, 55, 60, 64], [46, 53, 58, 62], [45, 52, 57, 61],
+        [50, 57, 62, 65], [53, 60, 65, 69], [43, 55, 58, 62], [45, 52, 57, 61]
+      ],
+      melody: [
+        [[0, 69, 2], [2, 72, 1], [3, 74, 2], [5, 77, 1]],
+        [[0, 76, 2], [2, 74, 1], [3, 72, 2]],
+        [[0, 70, 2], [2, 74, 1], [3, 77, 2], [5, 74, 1]],
+        [[0, 73, 2], [2, 71, 1], [3, 69, 2]],
+        [[0, 74, 2], [2, 77, 1], [3, 81, 2], [5, 79, 1]],
+        [[0, 77, 2], [2, 76, 1], [3, 72, 2]],
+        [[0, 70, 1], [1, 74, 1], [2, 77, 1], [3, 79, 2]],
+        [[0, 76, 1], [1, 74, 1], [2, 73, 1], [3, 69, 2]]
+      ]
+    }
+  };
+
+  // Harmonic amplitudes, attack, release and pan for each instrument.
+  const instruments = {
+    glass:  { harmonics: [1, .04, .17, .02, .045], attack: .006, tail: .57, pan: .19, pluck: true },
+    harp:   { harmonics: [1, .39, .17, .14, .06], attack: .009, tail: .29, pan: -.28, pluck: true },
+    lute:   { harmonics: [1, .55, .24, .12, .08], attack: .007, tail: .13, pan: -.23, pluck: true },
+    flute:  { harmonics: [1, .09, .065, .018], attack: .12, tail: .18, pan: .19 },
+    fiddle: { harmonics: [1, .28, .20, .08, .07, .04], attack: .048, tail: .10, pan: .15 },
+    strings:{ harmonics: [1, .21, .13, .04], attack: .21, tail: .42, pan: -.08 },
+    bass:   { harmonics: [1, .25, .06], attack: .025, tail: .14, pan: 0 }
+  };
+  const options = {
+    music: 'off', musicVolume: .5, effects: true,
+    events: { flip: true, match: true, miss: true, turn: true, win: true }
+  };
+
+  let ctx, master, ambience, fxBus, resumePending, session;
+  let active = true;
+  const waves = new Map();
+  const audible = () => active && !document.hidden;
+  const midiHz = note => 440 * 2 ** ((note - 69) / 12);
+
+  function initialise() {
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) return false;
+    ctx = new Context();
+    master = ctx.createGain();
+    master.gain.value = .73;
+    master.connect(ctx.destination);
+
+    // A short, stereo room impulse gives the instruments a common acoustic space.
+    const length = Math.ceil(ctx.sampleRate * .85);
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    let seed = 31197;
+    for (let channel = 0; channel < 2; channel++) {
+      const samples = impulse.getChannelData(channel);
+      for (let i = 0; i < length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        samples[i] = (seed / 2147483648 - 1) * (1 - i / length) ** 3.4;
+      }
+    }
+    ambience = ctx.createConvolver();
+    ambience.buffer = impulse;
+    const wet = ctx.createGain();
+    wet.gain.value = .14;
+    ambience.connect(wet);
+    wet.connect(master);
+    fxBus = makeBus(.66);
+    for (const [name, timbre] of Object.entries(instruments)) {
+      const imag = Float32Array.from([0, ...timbre.harmonics]);
+      waves.set(name, ctx.createPeriodicWave(new Float32Array(imag.length), imag));
+    }
+    ctx.addEventListener('statechange', sync);
+    return true;
+  }
+
+  function makeBus(gain) {
+    const bus = ctx.createGain();
+    bus.gain.value = gain;
+    bus.connect(master);
+    bus.connect(ambience);
+    return bus;
+  }
+
+  function fade(bus, value, seconds = .035) {
+    const now = ctx.currentTime;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setTargetAtTime(value, now, seconds);
+  }
+
+  // Release each source and its private gain/panner when its envelope is complete.
+  function voice({ bus, start, hz, endHz, type, instrument, hold, attack, tail, level, pan = 0, pluck }) {
+    const source = ctx.createOscillator();
+    if (instrument) source.setPeriodicWave(waves.get(instrument));
+    else source.type = type || 'sine';
+    source.frequency.setValueAtTime(hz, start);
+    if (endHz) source.frequency.exponentialRampToValueAtTime(endHz, start + hold);
+    const env = ctx.createGain();
+    const stopAt = start + hold + tail;
+    const peakAt = start + Math.min(attack, hold * .65);
+    env.gain.setValueAtTime(.0001, start);
+    env.gain.exponentialRampToValueAtTime(level, peakAt);
+    env.gain.exponentialRampToValueAtTime(level * (pluck ? .20 : .77), start + hold);
+    env.gain.exponentialRampToValueAtTime(.0001, stopAt);
+    source.connect(env);
+    const panner = pan && ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (panner) {
+      panner.pan.value = pan;
+      env.connect(panner);
+      panner.connect(bus);
+    } else env.connect(bus);
+    source.onended = () => {
+      source.disconnect();
+      env.disconnect();
+      if (panner) panner.disconnect();
+    };
+    source.start(start);
+    source.stop(stopAt + .01);
+  }
+
+  function note(bus, name, pitch, start, hold, level) {
+    const { attack, tail, pan, pluck } = instruments[name];
+    voice({ bus, start, hz: midiHz(pitch), instrument: name, hold, attack, tail, level, pan, pluck });
+  }
+
+  function scoreStep(s, time) {
+    const { track, step, tick, bus } = s;
+    const score = scores[track];
+    const bar = Math.floor(step / score.steps) % score.chords.length;
+    const beat = step % score.steps;
+    const chord = score.chords[bar];
+    for (const [position, pitch, length] of score.melody[bar]) {
+      if (position === beat) note(bus, score.lead, pitch, time, tick * length * .87, .16);
+    }
+
+    if (beat === 0) {
+      note(bus, 'bass', chord[0] - 12, time, tick * (track === 'voyage' ? 1.15 : 2.8), .205);
+      if (track === 'lagoon') {
+        chord.slice(1).forEach((pitch, i) => note(bus, 'strings', pitch, time + i * .013, tick * 6.7, .044));
+      }
+    }
+    if (track === 'cove') {
+      const arpeggio = [0, 1, 2, 3, 2, 1];
+      note(bus, 'harp', chord[arpeggio[beat]] + (beat === 3 ? 12 : 0), time, tick * .69, beat === 0 ? .13 : .10);
+    } else if (track === 'voyage') {
+      if (beat === 3) note(bus, 'bass', chord[1] - 12, time, tick * .97, .14);
+      if ([1, 2, 4, 5].includes(beat)) {
+        const pick = beat === 1 || beat === 4 ? 1 : 2 + bar % 2;
+        note(bus, 'lute', chord[pick], time, tick * .75, beat % 3 === 1 ? .13 : .083);
+      }
+    } else if ([1, 4, 6].includes(beat)) {
+      note(bus, 'harp', chord[beat === 4 ? 3 : 2], time, tick * .82, .09);
+    }
+  }
+
+  // Schedule just ahead of the audio clock. Late timer ticks never replay a backlog.
+  function startMusic(track) {
+    const s = { track, bus: makeBus(0), step: 0, tick: 30 / scores[track].bpm, next: ctx.currentTime + .035 };
+    session = s;
+    fade(s.bus, options.musicVolume * .76, .075);
+    function pump() {
+      const now = ctx.currentTime;
+      if (s.next < now) {
+        const missed = Math.ceil((now - s.next) / s.tick);
+        s.step += missed;
+        s.next += missed * s.tick;
+      }
+      while (s.next <= now + .18) {
+        scoreStep(s, s.next);
+        s.step++;
+        s.next += s.tick;
+      }
+    }
+    pump();
+    s.timer = window.setInterval(pump, 60);
+  }
+
+  function stopMusic() {
+    if (!session) return;
+    const old = session;
+    session = null;
+    clearInterval(old.timer);
+    fade(old.bus, 0, .022);
+    window.setTimeout(() => old.bus.disconnect(), 140);
+  }
+
+  function sync() {
+    if (!ctx) return;
+    const track = audible() && ctx.state === 'running' && options.musicVolume > 0 ? options.music : 'off';
+    if (session && session.track !== track) stopMusic();
+    if (track !== 'off' && !session) startMusic(track);
+    else if (session) fade(session.bus, options.musicVolume * .76);
+    fade(fxBus, options.effects && audible() ? .66 : 0);
+  }
+
+  function unlock() {
+    try {
+      if (!ctx) {
+        try {
+          if (!initialise()) return Promise.resolve(false);
+        } catch {
+          // A partially implemented Web Audio API must not break settings or play.
+          if (ctx && typeof ctx.close === 'function') ctx.close().catch(() => {});
+          ctx = null;
+          waves.clear();
+          return Promise.resolve(false);
+        }
+      }
+      if (ctx.state === 'running') { sync(); return Promise.resolve(true); }
+      if (!resumePending) {
+        resumePending = ctx.resume().then(() => { sync(); return ctx.state === 'running'; })
+          .catch(() => false).finally(() => { resumePending = null; });
+      }
+      return resumePending;
+    } catch {
+      // Browser audio may be unsupported or disabled. Gameplay remains independent.
+      return Promise.resolve(false);
+    }
+  }
+
+  function setOptions(changes = {}) {
+    if (changes.music === 'off' || Object.prototype.hasOwnProperty.call(scores, changes.music)) {
+      options.music = changes.music;
+    }
+    if (Number.isFinite(changes.musicVolume)) options.musicVolume = Math.min(1, Math.max(0, changes.musicVolume));
+    if (typeof changes.effects === 'boolean') options.effects = changes.effects;
+    for (const key of Object.keys(options.events)) {
+      if (typeof changes.events?.[key] === 'boolean') options.events[key] = changes.events[key];
+    }
+    sync();
+  }
+
+  // Musical cues are deliberately brief; only the victory fanfare spans a full phrase.
+  function playEvent(event) {
+    if (!ctx || ctx.state !== 'running' || !audible() || !options.effects || options.events[event] !== true) return;
+    const now = ctx.currentTime + .007;
+    const chirp = (hz, endHz, offset, hold, level, type = 'sine') => voice({
+      bus: fxBus, start: now + offset, hz, endHz, type, hold, attack: .005, tail: .052, level, pluck: true
+    });
+    if (event === 'flip') chirp(410, 730, 0, .047, .16, 'triangle');
+    if (event === 'miss') {
+      chirp(290, 246, 0, .095, .13, 'triangle');
+      chirp(235, 196, .12, .14, .13, 'triangle');
+    }
+    if (event === 'turn') chirp(515, 620, 0, .09, .12);
+    if (event === 'match') {
+      [76, 81, 85].forEach((pitch, i) => note(fxBus, 'glass', pitch, now + i * .079, .135, .19));
+    }
+    if (event === 'win') {
+      [62, 66, 69, 74, 73, 74].forEach((pitch, i) => {
+        note(fxBus, 'harp', pitch, now + i * .13, i === 5 ? .4 : .12, .25);
+      });
+      [66, 69, 74, 78].forEach(pitch => note(fxBus, 'strings', pitch, now + .65, .40, .080));
+    }
+  }
+
+  function setActive(value) {
+    active = Boolean(value);
+    sync();
+  }
+  document.addEventListener('visibilitychange', sync);
+  window.HuntAudio = Object.freeze({ unlock, setOptions, playEvent, setActive });
+})();
+/* Round rules and timing. The menu owns navigation and starts each new round. */
+(() => {
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+  const board = byId('board');
+  const results = byId('winDialog');
+  const players = [byId('player0'), byId('player1')];
+  const names = players.map(panel => panel.dataset.name);
+  const treasures = [
+    { word: 'Octopus', picture: '🐙' },  { word: 'Crab', picture: '🦀' },
+    { word: 'Fish', picture: '🐠' },     { word: 'Mermaid', picture: '🧜‍♀️' },
+    { word: 'Shark', picture: '🦈' },    { word: 'Turtle', picture: '🐢' },
+    { word: 'Anchor', picture: '⚓' },   { word: 'Map', picture: '🗺️' }
+  ];
+  const studyTime = { beginner: 1800, normal: 1000, high: 450 };
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let round = null;
+  let clockId = null;
+  let pending = null;
+  let frozenAnimations = [];
+  const pauses = new Set();
+
+  // Classic deals two pictures. Vocabulary deals one picture and one word per concept.
+  function shuffledDeck(mode) {
+    const deck = [];
+    for (const entry of treasures) {
+      deck.push({ ...entry, kind: 'picture' }, { ...entry, kind: mode === 'vocabulary' ? 'word' : 'picture' });
+    }
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+    return deck;
+  }
+
+  function makeCard({ word, picture, kind }, index) {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = kind === 'word' ? 'card word-card' : 'card';
+    card.dataset.name = word;
+    card.dataset.kind = kind;
+    card.dataset.number = index + 1;
+    card.setAttribute('aria-label', `Card ${index + 1}, face down`);
+    card.innerHTML = `
+      <span class="card-inner">
+        <span class="card-back" aria-hidden="true">
+          <svg class="grain" viewBox="0 0 180 104" preserveAspectRatio="none"><use href="#wood-grain"/></svg>
+          <svg class="card-compass" viewBox="0 0 100 100"><use href="#compass"/></svg>
+        </span>
+        <span class="card-front" aria-hidden="true">
+          ${kind === 'word' ? `<span class="card-word">${word}</span>` : `<span class="card-emoji">${picture}</span>`}
+        </span>
+      </span>`;
+    return card;
+  }
+
+  function turnText() {
+    if (round.finished) return 'Hunt complete';
+    return round.config.players === 1 ? 'Your turn' : `${names[round.player]}’s turn`;
+  }
+
+  function updateScores() {
+    const solo = round.config.players === 1;
+    byId('score0').textContent = round.scores[0];
+    byId('score1').textContent = solo ? treasures.length - round.pairs : round.scores[1];
+    players.forEach((panel, i) => panel.classList.toggle('is-active', !round.finished && i === round.player));
+    byId('pairs').textContent = `${round.pairs} / ${treasures.length}`;
+    byId('turnText').textContent = turnText();
+    byId('moves').textContent = round.moves;
+  }
+
+  function announce(text) { byId('announcer').textContent = text; }
+  function sound(event) { if (window.HuntAudio) window.HuntAudio.playEvent(event); }
+
+  // A monotonic clock avoids accumulating error from throttled interval ticks.
+  function paintTime() {
+    const live = round.startedAt === null ? 0 : performance.now() - round.startedAt;
+    const seconds = Math.floor((round.elapsed + live) / 1000);
+    const digits = value => String(value).padStart(2, '0');
+    byId('time').textContent = `${digits(Math.floor(seconds / 60))}:${digits(seconds % 60)}`;
+  }
+
+  function startClock() {
+    if (!round.hasStarted || round.finished || pauses.size || round.startedAt !== null) return;
+    round.startedAt = performance.now();
+    clockId = window.setInterval(paintTime, 200);
+  }
+
+  function pauseClock() {
+    if (round.startedAt !== null) round.elapsed += performance.now() - round.startedAt;
+    round.startedAt = null;
+    clearInterval(clockId);
+    paintTime();
+  }
+
+  function duration(property, fallback) {
+    if (reducedMotion.matches) return 10;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(property).trim();
+    const numeric = parseFloat(value);
+    if (!Number.isFinite(numeric)) return fallback;
+    return value.endsWith('ms') ? numeric : numeric * 1000;
+  }
+
+  // Only one board action is scheduled at a time. A menu freezes its remaining
+  // delay, including the study period between a miss and the shake animation.
+  function arm(action) {
+    action.due = performance.now() + action.remaining;
+    action.id = window.setTimeout(() => {
+      if (pending !== action || pauses.size) return;
+      pending = null;
+      action.run();
+    }, action.remaining);
+  }
+
+  function after(delay, run) {
+    pending = { remaining: delay, due: 0, id: null, run };
+    if (!pauses.size) arm(pending);
+  }
+
+  function pause(reason = 'menu') {
+    if (!round || pauses.has(reason)) return;
+    pauses.add(reason);
+    if (pauses.size > 1) return;
+    pauseClock();
+    if (pending) {
+      clearTimeout(pending.id);
+      pending.remaining = Math.max(0, pending.due - performance.now());
+    }
+    if (board.getAnimations) {
+      frozenAnimations = board.getAnimations({ subtree: true }).filter(a => a.playState === 'running');
+      frozenAnimations.forEach(a => a.pause());
+    }
+  }
+
+  function resume(reason = 'menu') {
+    if (!round || !pauses.delete(reason) || pauses.size) return;
+    frozenAnimations.forEach(a => a.play());
+    frozenAnimations = [];
+    startClock();
+    if (pending) arm(pending);
+  }
+
+  function faceName(card) {
+    const { kind, name } = card.dataset;
+    return round.config.mode === 'vocabulary' ? `${kind === 'word' ? 'Word' : 'Picture'}, ${name}` : name;
+  }
+
+  function setFace(card, up) {
+    card.classList.toggle('is-flipped', up);
+    card.setAttribute('aria-label', `Card ${card.dataset.number}, ${up ? faceName(card) : 'face down'}`);
+  }
+
+  function pick(card) {
+    if (!round || round.locked || round.finished || pauses.size || card.classList.contains('is-flipped')) return;
+    round.locked = true;
+    if (!round.hasStarted) {
+      round.hasStarted = true;
+      startClock();
+    }
+    setFace(card, true);
+    sound('flip');
+    if (round.first === null) {
+      round.first = card;
+      announce(`${faceName(card)}. Choose another card.`);
+      after(duration('--flip-ms', 400), () => { round.locked = false; });
+      return;
+    }
+
+    round.moves++;
+    byId('moves').textContent = round.moves;
+    const first = round.first;
+    round.first = null;
+    announce(`${faceName(card)}.`);
+    after(duration('--flip-ms', 400), () => {
+      const sameConcept = first.dataset.name === card.dataset.name;
+      const correctSides = round.config.mode === 'classic' || first.dataset.kind !== card.dataset.kind;
+      if (sameConcept && correctSides) scorePair(first, card);
+      else missPair(first, card);
+    });
+  }
+
+  function scorePair(first, second) {
+    round.scores[round.player]++;
+    round.pairs++;
+    round.finished = round.pairs === treasures.length;
+    if (round.finished) pauseClock();
+    for (const card of [first, second]) {
+      card.classList.add('is-matched', 'pulse-match');
+      card.setAttribute('aria-disabled', 'true');
+      card.setAttribute('aria-label', `Card ${card.dataset.number}, ${faceName(card)}, matched`);
+    }
+    sound('match');
+    updateScores();
+    announce(round.finished ? 'All eight pairs found!' : `Matched ${first.dataset.name}. ${turnText()}.`);
+    after(duration('--match-ms', 550), () => {
+      for (const card of [first, second]) card.classList.remove('pulse-match');
+      round.locked = false;
+      if (round.finished) showResults();
+    });
+  }
+
+  function missPair(first, second) {
+    // Reduced motion shortens animations and retains the chosen reading time.
+    sound('miss');
+    after(studyTime[round.config.level], () => {
+      for (const card of [first, second]) card.classList.add('is-shaking');
+      after(duration('--shake-ms', 330), () => {
+        for (const card of [first, second]) {
+          card.classList.remove('is-shaking');
+          setFace(card, false);
+        }
+        after(duration('--flip-ms', 400), () => {
+          if (round.config.players === 2) {
+            round.player = 1 - round.player;
+            sound('turn');
+          }
+          round.locked = false;
+          updateScores();
+          announce(`No match. ${turnText()}.`);
+        });
+      });
+    });
+  }
+
+  function bubbleBurst() {
+    const burst = byId('burst');
+    burst.textContent = '';
+    if (reducedMotion.matches || !Element.prototype.animate) return;
+    const rise = burst.clientHeight + 45;
+    for (let i = 0; i < 30; i++) {
+      const bubble = document.createElement('span');
+      const size = 5 + Math.random() * 15;
+      bubble.className = 'victory-bubble';
+      Object.assign(bubble.style, {
+        position: 'absolute', bottom: '-24px', left: `${Math.random() * 100}%`,
+        width: `${size}px`, height: `${size}px`, borderRadius: '50%',
+        border: '1px solid rgba(180, 249, 255, .7)',
+        background: 'radial-gradient(circle at 31% 23%, #fff 2%, transparent 24%, #89e4ec30 70%)'
+      });
+      burst.append(bubble);
+      const drift = (Math.random() - 0.5) * 120;
+      const animation = bubble.animate([
+        { transform: 'translate(0, 0) scale(.55)', opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { transform: `translate(${drift}px, -${rise}px) scale(1.2)`, opacity: 0 }
+      ], { duration: 1100 + Math.random() * 950, delay: Math.random() * 400, easing: 'ease-out' });
+      animation.onfinish = () => bubble.remove();
+    }
+  }
+
+  function showResults() {
+    if (results.open) return;
+    const [a, b] = round.scores;
+    if (round.config.players === 1) {
+      byId('winTitle').textContent = 'Treasure recovered!';
+      byId('winMessage').textContent = round.config.mode === 'vocabulary'
+        ? 'You matched all eight words with their pictures.'
+        : 'You recovered all eight treasure pairs.';
+    } else {
+      const pairCount = n => `${n} ${n === 1 ? 'pair' : 'pairs'}`;
+      byId('winTitle').textContent = a === b ? 'A pirate’s draw!' : `${names[a > b ? 0 : 1]} wins!`;
+      byId('winMessage').textContent = a === b ? 'Four pairs each! You split the treasure.'
+        : `${names[0]} found ${pairCount(a)}. ${names[1]} found ${pairCount(b)}.`;
+    }
+    byId('winTime').textContent = byId('time').textContent;
+    byId('winMoves').textContent = round.moves;
+    results.showModal();
+    sound('win');
+    bubbleBurst();
+  }
+
+  function stop() {
+    if (pending) clearTimeout(pending.id);
+    pending = null;
+    clearInterval(clockId);
+    clockId = null;
+    pauses.clear();
+    frozenAnimations.forEach(a => a.cancel());
+    frozenAnimations = [];
+    round = null;
+    if (results.open) results.close();
+    byId('burst').textContent = '';
+    board.textContent = '';
+  }
+
+  function start(config = {}) {
+    stop();
+    const settings = {
+      players: config.players === 2 ? 2 : 1,
+      mode: config.mode === 'vocabulary' ? 'vocabulary' : 'classic',
+      level: Object.prototype.hasOwnProperty.call(studyTime, config.level) ? config.level : 'normal'
+    };
+    round = {
+      config: settings, player: 0, scores: [0, 0], moves: 0, pairs: 0, first: null,
+      locked: false, finished: false, hasStarted: false, startedAt: null, elapsed: 0
+    };
+    board.append(...shuffledDeck(settings.mode).map(makeCard));
+    updateScores();
+    paintTime();
+    announce(settings.players === 1 ? 'New solo hunt. Choose a card.' : `New hunt. ${names[0]} goes first.`);
+  }
+
+  board.addEventListener('click', e => {
+    const card = e.target.closest('.card');
+    if (card) pick(card);
+  });
+
+  // Native buttons handle Enter and Space. Arrow keys move through the four-column grid.
+  board.addEventListener('keydown', e => {
+    if (!round || pauses.size) return;
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key];
+    const cards = [...board.children];
+    const index = cards.indexOf(e.target);
+    if (!step || index < 0) return;
+    e.preventDefault();
+    cards[(index + step + cards.length) % cards.length].focus();
+  });
+
+  window.HuntGame = {
+    start, stop, pause, resume,
+    getConfig: () => round ? { ...round.config } : null,
+    setLevel(level) {
+      if (round && Object.prototype.hasOwnProperty.call(studyTime, level)) round.config.level = level;
+    }
+  };
+})();
+/* The interface owns preferences and navigation. Round state stays in HuntGame. */
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const tracks = {
+    off: 'Play with sound effects only.',
+    lagoon: 'Glass mallets and warm strings.',
+    cove: 'Harp and flute on a slow, quiet tide.',
+    voyage: 'A lilting fiddle over plucked strings.'
+  };
+  const levels = { beginner: 'Beginner', normal: 'Normal', high: 'High' };
+  const modes = { classic: 'Classic', vocabulary: 'Vocabulary' };
+  const events = ['flip', 'match', 'miss', 'turn', 'win'];
+  const storeKey = 'sunken-arcade.treasure-hunt.preferences.v1';
+  const preferences = {
+    players: 2, mode: 'classic', level: 'normal', music: 'lagoon', musicVolume: .45,
+    effects: true, events: Object.fromEntries(events.map(event => [event, true]))
+  };
+  let screen = 'title';
+  let preview = false;
+  let previewVersion = 0;
+
+  // Local preferences are optional. Play also works in a file viewer that blocks storage.
+  function loadPreferences() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storeKey));
+      if (!saved || typeof saved !== 'object') return;
+      if (saved.players === 1 || saved.players === 2) preferences.players = saved.players;
+      for (const [key, choices] of [['mode', modes], ['level', levels], ['music', tracks]]) {
+        if (Object.prototype.hasOwnProperty.call(choices, saved[key])) preferences[key] = saved[key];
+      }
+      if (Number.isFinite(saved.musicVolume)) preferences.musicVolume = Math.max(0,Math.min(1,saved.musicVolume));
+      if (typeof saved.effects === 'boolean') preferences.effects = saved.effects;
+      for (const event of events) {
+        if (typeof saved.events?.[event] === 'boolean') preferences.events[event] = saved.events[event];
+      }
+    } catch { /* Restricted storage or an older, unreadable settings file. */ }
+  }
+  function persist() {
+    try { localStorage.setItem(storeKey, JSON.stringify(preferences)); } catch { /* Session settings still work. */ }
+  }
+  function isRoundPaused() {
+    return ['settingsDialog','pauseDialog','rulesDialog'].some(id => el(id).open);
+  }
+  function syncMusic() {
+    const musicOn = el('settingsDialog').open ? preview : screen === 'game' && !isRoundPaused();
+    HuntAudio.setOptions({
+      music: musicOn ? preferences.music : 'off', musicVolume: preferences.musicVolume,
+      effects: preferences.effects, events: preferences.events
+    });
+  }
+  function paintPreview() {
+    const button = el('musicPreview');
+    button.setAttribute('aria-pressed', String(preview));
+    button.querySelector('use').setAttribute('href', preview ? '#pause-icon' : '#play-icon');
+    button.querySelector('span').textContent = preview ? 'Stop' : 'Preview';
+  }
+  function endPreview() {
+    previewVersion++;
+    preview = false;
+    paintPreview();
+  }
+  function showPreferences() {
+    for (const key of ['players','mode','level']) {
+      const input = document.querySelector(`input[name="${key}"][value="${preferences[key]}"]`);
+      input.checked = true;
+    }
+    el('levelReadout').textContent = levels[preferences.level];
+    el('musicTrack').value = preferences.music;
+    el('trackDescription').textContent = tracks[preferences.music];
+    el('musicVolume').value = Math.round(preferences.musicVolume * 100);
+    el('volumeValue').textContent = el('musicVolume').value + '%';
+    el('musicVolume').disabled = preferences.music === 'off';
+    el('musicPreview').disabled = preferences.music === 'off' || preferences.musicVolume === 0;
+    el('effectsEnabled').checked = preferences.effects;
+    el('eventsPanel').disabled = !preferences.effects;
+    all('[data-event]').forEach(input => { input.checked = preferences.events[input.dataset.event]; });
+    paintPreview();
+  }
+  function switchScreen(next) {
+    screen = next;
+    el('titleScreen').hidden = next !== 'title';
+    el('gameScreen').hidden = next !== 'game';
+    all('.game-control').forEach(button => { button.hidden = next !== 'game'; });
+    window.scrollTo(0,0);
+  }
+  function startRound() {
+    if (el('pauseDialog').open) el('pauseDialog').close();
+    if (el('winDialog').open) el('winDialog').close();
+    const solo = preferences.players === 1;
+    el('seat0').textContent = solo ? 'You' : 'Player 1';
+    el('seat1').textContent = solo ? 'Guide' : 'Player 2';
+    el('score1Label').textContent = solo ? 'Pairs left' : 'Score';
+    el('gameModeHeading').textContent = modes[preferences.mode] + ' · ' + levels[preferences.level];
+    switchScreen('game');
+    HuntGame.start(preferences);
+    if (document.hidden) HuntGame.pause('hidden');
+    syncMusic();
+    HuntAudio.unlock();
+    el('board').firstElementChild.focus({ preventScroll: true });
+  }
+  function returnToTitle() {
+    if (el('pauseDialog').open) el('pauseDialog').close();
+    HuntGame.stop();
+    switchScreen('title');
+    syncMusic();
+    el('play').focus({ preventScroll: true });
+  }
+  function openDialog(id) {
+    const dialog = el(id);
+    if (dialog.open) return;
+    HuntGame.pause(id);
+    dialog.showModal();
+    syncMusic();
+  }
+  for (const id of ['rulesDialog','settingsDialog','pauseDialog']) {
+    el(id).addEventListener('close', () => {
+      if (el(id).open) return;
+      if (id === 'settingsDialog') endPreview();
+      HuntGame.resume(id);
+      syncMusic();
+    });
+  }
+  function rules() {
+    const solo = preferences.players === 1;
+    const vocabulary = preferences.mode === 'vocabulary';
+    el('rulePlayers').textContent = solo ? 'Play as Captain Claw and find all eight pairs. Pirate Finn keeps count of the pairs left.'
+      : 'Captain Claw and Pirate Finn take turns on the same device. Find the most pairs to win.';
+    el('ruleMode').textContent = vocabulary ? 'Match each English word to its picture.' : 'Find two identical pictures.';
+    el('ruleMatch').textContent = solo ? 'Each match earns one point. Try to finish in as few moves as possible.' : 'Score a point for a match and take another turn.';
+    el('ruleMiss').textContent = solo ? 'Study a missed pair before it flips back, then try again.' : 'Study a missed pair before it flips back. The other player goes next.';
+    openDialog('rulesDialog');
+  }
+  function settings() {
+    endPreview();
+    showPreferences();
+    openDialog('settingsDialog');
+  }
+
+  // Use radio controls for mutually exclusive options and native tabs for keyboard navigation.
+  all('input[name="players"], input[name="mode"], input[name="level"]').forEach(input => {
+    input.addEventListener('change', () => {
+      preferences[input.name] = input.name === 'players' ? Number(input.value) : input.value;
+      if (input.name === 'level') {
+        el('levelReadout').textContent = levels[input.value];
+        HuntGame.setLevel(input.value);
+        el('gameModeHeading').textContent = modes[preferences.mode] + ' · ' + levels[input.value];
+      }
+      persist();
+    });
+  });
+  const tabs = [el('tabAudio'), el('tabLevel')];
+  function selectTab(active, focus = false) {
+    tabs.forEach(tab => {
+      const selected = tab === active;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      el(tab.getAttribute('aria-controls')).hidden = !selected;
+    });
+    if (active !== tabs[0]) { endPreview(); syncMusic(); }
+    if (focus) active.focus();
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => selectTab(tab));
+    tab.addEventListener('keydown', event => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - index;
+      selectTab(tabs[next], true);
+    });
+  });
+  el('musicPreview').addEventListener('click', async () => {
+    if (preview) { endPreview(); syncMusic(); return; }
+    const version = ++previewVersion;
+    preview = true;
+    paintPreview();
+    el('trackDescription').textContent = tracks[preferences.music];
+    syncMusic();
+    const available = await HuntAudio.unlock();
+    if (!available && previewVersion === version && el('settingsDialog').open) {
+      endPreview(); syncMusic();
+      el('trackDescription').textContent = 'Audio playback is unavailable in this browser.';
+    }
+  });
+  el('musicTrack').addEventListener('change', event => {
+    preferences.music = event.target.value;
+    if (preferences.music === 'off') endPreview();
+    showPreferences(); persist(); syncMusic();
+  });
+  el('musicVolume').addEventListener('input', event => {
+    preferences.musicVolume = Number(event.target.value) / 100;
+    if (!preferences.musicVolume) endPreview();
+    showPreferences(); persist(); syncMusic();
+  });
+  el('effectsEnabled').addEventListener('change', event => {
+    preferences.effects = event.target.checked;
+    showPreferences(); persist(); syncMusic();
+  });
+  all('[data-event]').forEach(input => {
+    input.addEventListener('change', () => {
+      const name = input.dataset.event;
+      preferences.events[name] = input.checked;
+      persist(); syncMusic();
+      if (input.checked) HuntAudio.unlock().then(ready => {
+        if (ready && el('settingsDialog').open && !el('audioPanel').hidden) HuntAudio.playEvent(name);
+      });
+    });
+  });
+
+  el('play').addEventListener('click', startRound);
+  el('playAgain').addEventListener('click', startRound);
+  el('restart').addEventListener('click', startRound);
+  el('exitGame').addEventListener('click', returnToTitle);
+  el('winHome').addEventListener('click', returnToTitle);
+  el('titleSettings').addEventListener('click', settings);
+  el('gameSettings').addEventListener('click', settings);
+  el('rules').addEventListener('click', rules);
+  el('closeRules').addEventListener('click', () => el('rulesDialog').close());
+  all('.close-settings').forEach(button => button.addEventListener('click', () => el('settingsDialog').close()));
+  el('pauseGame').addEventListener('click', () => {
+    const seats = preferences.players === 1 ? 'Single Player' : '2 Players';
+    el('pauseSummary').textContent = [seats, modes[preferences.mode], levels[preferences.level]].join(' · ');
+    openDialog('pauseDialog');
+  });
+  el('continueGame').addEventListener('click', () => el('pauseDialog').close());
+  document.addEventListener('visibilitychange', () => {
+    HuntAudio.setActive(!document.hidden);
+    if (document.hidden) HuntGame.pause('hidden');
+    else HuntGame.resume('hidden');
+  });
+  loadPreferences();
+  showPreferences();
+  syncMusic();
+})();
+  </script>
+</body>
+</html>
