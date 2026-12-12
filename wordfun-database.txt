@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-12T19:33:02.113Z
+@SAVED_AT: 2026-12-12T19:40:42.600Z
 @FOLDER_COUNT: 4
 @ITEM_COUNT: 19
 @GAME_SAVE_COUNT: 5
@@ -286,9 +286,9 @@ data = {"word_genius_cleared_default_templates_v1":"1","word_genius_folders_v1":
 [GAME_SAVE]
 gameId = cg_3f7dc54b973d0614
 gameTitle = Bubble Pop! Official
-updatedAt = 2026-12-10T13:41:46.012Z
+updatedAt = 2026-12-12T19:40:42.586Z
 relaxedOnlineSandbox = false
-data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.1,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1325","bubble_pop_custom_folders_v1":"[{\"id\":\"custom-1796902583106\",\"name\":\"Testing\",\"description\":\"Custom letters folder (3 items).\",\"kind\":\"letters\",\"coverImage\":\"/assets/art/folder_card_custom.webp\",\"items\":[\"A\",\"B\",\"C\"],\"isCustom\":true}]"}
+data = {"bubble_pop_settings_v1":"{\"musicEnabled\":true,\"soundEnabled\":true,\"musicVolume\":0.1,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1325","bubble_pop_custom_folders_v1":"[{\"id\":\"custom-1796902583106\",\"name\":\"Testing\",\"description\":\"Custom letters folder (3 items).\",\"kind\":\"letters\",\"coverImage\":\"/assets/art/folder_card_custom.webp\",\"items\":[\"A\",\"B\",\"C\"],\"isCustom\":true}]"}
 
 [GAME_SAVE]
 gameId = cg_68a72f1beb7d462b
