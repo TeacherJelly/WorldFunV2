@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-11T18:09:01.947Z
+@SAVED_AT: 2026-12-12T04:31:15.344Z
 @FOLDER_COUNT: 4
 @ITEM_COUNT: 19
 @GAME_SAVE_COUNT: 4
@@ -18,7 +18,7 @@ selectedFolderId = folder-1795690214340-th6m
 showNumberHints = false
 theme = dark
 connectDotsTheme = dark
-uiTheme = cute_pink
+uiTheme = window_pixels
 launcherAudio = {"musicEnabled":false,"musicVolume":0.25,"sfxEnabled":true,"sfxVolume":0.75,"soundEventsEnabled":true,"soundEventsVolume":0.85}
 musicEnabled = true
 musicTrackId = 3
