@@ -60,7 +60,7 @@ data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,
 
 ============================================================
 WORD GENIUS DATABASE (NOTEPAD FORMAT v1)
-UPDATED: 2026-12-14T17:19:43.453Z
+UPDATED: 2026-12-14T17:56:49.551Z
 ============================================================
 
 [STATS]
@@ -74,7 +74,7 @@ VS_WINS_P2 = 0
 MASTER_VOLUME = 0.85
 BGM_VOLUME = 0.45
 SFX_VOLUME = 0.8
-BGM_MUTED = false
+BGM_MUTED = true
 SFX_MUTED = false
 TTS_ENABLED = true
 TTS_RATE = 0.92
@@ -198,6 +198,15 @@ ICON = folder
 COVER = 
 CREATED = 2026-12-14T17:13:36.417Z
 UPDATED = 2026-12-14T17:13:36.417Z
+
+[FOLDER]
+ID = folder-1797270516645-0fmv
+NAME = Animals GL
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
 
 [ITEM]
 ID = custom-1797229958951-vtwb
@@ -704,6 +713,61 @@ CUSTOM_BLANKS = 1,5
 IMAGE = 
 CREATED = 2026-12-13T12:00:00.000Z
 UPDATED = 2026-12-13T12:00:00.000Z
+
+[ITEM]
+ID = custom-1797270688570-4urr
+FOLDER_ID = animals
+TYPE = word
+TEXT = Fish
+HINT = Animals word · 4 letters, starts with "F"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
+
+[ITEM]
+ID = custom-1797270678414-dswf
+FOLDER_ID = animals
+TYPE = word
+TEXT = Goat
+HINT = Vocabulary Fun word · 4 letters, starts with "G"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
+
+[ITEM]
+ID = custom-1797270661849-0j0o
+FOLDER_ID = animals
+TYPE = word
+TEXT = Cow
+HINT = Animals word · 3 letters, starts with "C"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
+
+[ITEM]
+ID = custom-1797270643897-t42u
+FOLDER_ID = animals
+TYPE = word
+TEXT = Dog
+HINT = Think of "Puppy" (3 letters, starts with D)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
+
+[ITEM]
+ID = custom-1797270628345-20ha
+FOLDER_ID = animals
+TYPE = word
+TEXT = Cat
+HINT = Think of "Kitty" (3 letters, starts with C)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T17:54:15.095Z
+UPDATED = 2026-12-14T17:54:15.095Z
 
 [QUICK_SETUP]
 ID = qs_animal_vowels
