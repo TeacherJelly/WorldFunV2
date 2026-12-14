@@ -5,10 +5,10 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-13T15:42:30.817Z
+@SAVED_AT: 2026-12-14T03:13:42.358Z
 @FOLDER_COUNT: 4
 @ITEM_COUNT: 19
-@GAME_SAVE_COUNT: 5
+@GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = spelling
@@ -309,4 +309,11 @@ gameId = cg_41e6b9169fe3979c
 gameTitle = Whack a Mole GS
 updatedAt = 2026-12-13T08:33:50.757Z
 relaxedOnlineSandbox = false
+data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"reducedMotion\":false}"}
+
+[GAME_SAVE]
+gameId = cg_6ed52e2c30486ebb
+gameTitle = Whack a Mole GS
+updatedAt = 2026-12-14T03:13:42.343Z
+relaxedOnlineSandbox = true
 data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"reducedMotion\":false}"}
