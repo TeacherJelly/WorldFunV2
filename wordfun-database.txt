@@ -5,16 +5,16 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-14T17:48:27.026Z
-@FOLDER_COUNT: 5
-@ITEM_COUNT: 46
+@SAVED_AT: 2026-12-14T17:48:28.893Z
+@FOLDER_COUNT: 4
+@ITEM_COUNT: 32
 @GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = sentence
 playerMode = single
 interactionMode = move_tap
-selectedFolderId = folder-starter-animals
+selectedFolderId = folder-starter-school
 showNumberHints = false
 theme = dark
 connectDotsTheme = light
@@ -35,12 +35,6 @@ githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordf
 
 [FOLDERS]
 # Each [FOLDER] block stores a vocabulary folder.
-
-[FOLDER]
-id = folder-starter-animals
-name = Animals & Pets
-createdAt = 2026-12-14T11:23:40.527Z
-updatedAt = 2026-12-14T11:23:40.527Z
 
 [FOLDER]
 id = folder-starter-school
@@ -106,15 +100,6 @@ hint = Think of "Running Shoe" (3 letters, starts with R)!
 imagePreset = sneaker
 
 [ITEM]
-id = custom-1796708322692-pbqp
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Pig
-hint = Animals word · 3 letters, starts with "P"!
-imagePreset = pig
-
-[ITEM]
 id = custom-1796708292230-jqxq
 folderId = folder-starter-school
 mode = sentence
@@ -122,15 +107,6 @@ category = Vocabulary Fun
 text = Hen
 hint = Think of "Chicken" (3 letters, starts with H)!
 imagePreset = chicken
-
-[ITEM]
-id = custom-1796707258693-6hno
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Cow
-hint = Animals word · 3 letters, starts with "C"!
-imagePreset = cow
 
 [ITEM]
 id = custom-1796706522593-4o5x
@@ -232,24 +208,6 @@ hint = Think of "Frog" (4 letters, starts with J)!
 imagePreset = frog
 
 [ITEM]
-id = custom-1795698185831-ehdh
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Dog
-hint = Think of "Puppy" (3 letters, starts with D)!
-imagePreset = puppy
-
-[ITEM]
-id = custom-1795698184055-8ecd
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Cat
-hint = Think of "Kitty" (3 letters, starts with C)!
-imagePreset = cat
-
-[ITEM]
 id = custom-1795690294696-9240
 folderId = folder-starter-school
 mode = sentence
@@ -275,51 +233,6 @@ category = Vocabulary Fun
 text = You are lovely.
 hint = 3-word giraffe sentence starting with "I"!
 imagePreset = rose
-
-[ITEM]
-id = w_tiger
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = TIGER
-hint = Big orange jungle cat with dark stripes
-imagePreset = tiger
-
-[ITEM]
-id = w_panda
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = PANDA
-hint = Black and white bear that loves bamboo
-imagePreset = panda
-
-[ITEM]
-id = w_fox
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = FOX
-hint = Clever woodland animal with a bushy tail
-imagePreset = fox
-
-[ITEM]
-id = w_whale
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = WHALE
-hint = Giant ocean mammal that sprays water
-imagePreset = whale
-
-[ITEM]
-id = w_zebra
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = ZEBRA
-hint = Striped horse from the sunny savanna
-imagePreset = zebra
 
 [ITEM]
 id = w_eagle
@@ -421,15 +334,6 @@ hint = Baked golden loaf for sandwiches
 imagePreset = sandwich
 
 [ITEM]
-id = s_fox
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = The quick fox jumps over the log
-hint = A playful woodland fox leaping in the forest
-imagePreset = fox
-
-[ITEM]
 id = s_rocket
 folderId = folder-starter-nature
 mode = sentence
@@ -439,15 +343,6 @@ hint = Space adventure flying through the night sky
 imagePreset = star
 
 [ITEM]
-id = s_owl
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Wise owls read big books at night
-hint = Midnight reading session in the treehouse
-imagePreset = owl
-
-[ITEM]
 id = s_picnic
 folderId = folder-starter-food
 mode = sentence
@@ -455,33 +350,6 @@ category = Food & Treats
 text = We share sweet apples on sunny hills
 hint = A cheerful outdoor snack with friends
 imagePreset = apple
-
-[ITEM]
-id = s_ocean
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Blue whales sing gentle songs under water
-hint = Deep ocean music from giant sea creatures
-imagePreset = whale
-
-[ITEM]
-id = qs_story_sentences
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Yellow bees dance around blooming spring flowers
-hint = Busy pollinators in a sunny garden
-imagePreset = flower
-
-[ITEM]
-id = qs_story_sentences
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Yellow bees dance around blooming spring flowers
-hint = Busy pollinators in a sunny garden
-imagePreset = flower
 
 [GAME_SAVES]
 # Each [GAME_SAVE] block stores saved settings and setups for an installed/compiled game.
