@@ -60,7 +60,7 @@ data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,
 
 ============================================================
 WORD GENIUS DATABASE (NOTEPAD FORMAT v1)
-UPDATED: 2026-12-14T18:04:42.099Z
+UPDATED: 2026-12-14T18:05:24.926Z
 ============================================================
 
 [STATS]
@@ -74,7 +74,7 @@ VS_WINS_P2 = 0
 MASTER_VOLUME = 0.85
 BGM_VOLUME = 0.45
 SFX_VOLUME = 0.8
-BGM_MUTED = true
+BGM_MUTED = false
 SFX_MUTED = false
 TTS_ENABLED = true
 TTS_RATE = 0.92
@@ -97,8 +97,8 @@ NAME = Animals GL
 COLOR = #3B82F6
 ICON = folder
 COVER = 
-CREATED = 2026-12-14T18:03:31.246Z
-UPDATED = 2026-12-14T18:03:31.246Z
+CREATED = 2026-12-14T18:04:59.109Z
+UPDATED = 2026-12-14T18:04:59.109Z
 
 [ITEM]
 ID = custom-1797229958951-vtwb
