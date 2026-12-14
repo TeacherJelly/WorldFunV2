@@ -5,16 +5,16 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-14T17:48:31.336Z
-@FOLDER_COUNT: 3
-@ITEM_COUNT: 7
+@SAVED_AT: 2026-12-14T17:48:33.201Z
+@FOLDER_COUNT: 2
+@ITEM_COUNT: 5
 @GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = sentence
 playerMode = single
 interactionMode = move_tap
-selectedFolderId = folder-starter-space
+selectedFolderId = folder-starter-food
 showNumberHints = false
 theme = dark
 connectDotsTheme = light
@@ -37,12 +37,6 @@ githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordf
 # Each [FOLDER] block stores a vocabulary folder.
 
 [FOLDER]
-id = folder-starter-space
-name = Space & Travel
-createdAt = 2026-12-14T11:23:40.527Z
-updatedAt = 2026-12-14T11:23:40.527Z
-
-[FOLDER]
 id = folder-starter-food
 name = Food & Treats
 createdAt = 2026-12-14T11:23:40.527Z
@@ -56,24 +50,6 @@ updatedAt = 2026-12-14T11:23:40.527Z
 
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
-
-[ITEM]
-id = w_rocket
-folderId = folder-starter-space
-mode = sentence
-category = Vehicles & Space
-text = ROCKET
-hint = Blasts astronauts high into outer space
-imagePreset = rocket
-
-[ITEM]
-id = w_planet
-folderId = folder-starter-space
-mode = sentence
-category = Vehicles & Space
-text = PLANET
-hint = A big round world orbiting a star
-imagePreset = earth
 
 [ITEM]
 id = w_apple
