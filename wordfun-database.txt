@@ -60,7 +60,7 @@ data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,
 
 ============================================================
 WORD GENIUS DATABASE (NOTEPAD FORMAT v1)
-UPDATED: 2026-12-14T06:34:11.445Z
+UPDATED: 2026-12-14T06:34:27.842Z
 ============================================================
 
 [STATS]
@@ -74,7 +74,7 @@ VS_WINS_P2 = 0
 MASTER_VOLUME = 0.85
 BGM_VOLUME = 0.45
 SFX_VOLUME = 0.8
-BGM_MUTED = false
+BGM_MUTED = true
 SFX_MUTED = false
 TTS_ENABLED = true
 TTS_RATE = 0.92
