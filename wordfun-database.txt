@@ -10,526 +10,11 @@
 @ITEM_COUNT: 46
 @GAME_SAVE_COUNT: 6
 
-[SETTINGS]
-gameMode = sentence
-playerMode = single
-interactionMode = move_tap
-selectedFolderId = folder-1795701559751-m8wx
-showNumberHints = false
-theme = light
-connectDotsTheme = light
-uiTheme = simple_to
-launcherAudio = {"musicEnabled":false,"musicVolume":0.25,"sfxEnabled":true,"sfxVolume":0.75,"soundEventsEnabled":true,"soundEventsVolume":0.85}
-musicEnabled = true
-musicTrackId = 1
-musicVolume = 0.25
-sfxEnabled = true
-sfxVolume = 0.75
-soundEventsVolume = 0.85
-voiceEnabled = true
-voiceName = auto
-voicePitch = 1.08
-voiceRate = 0.88
-twoPlayerConfig = {"vocabMode":"same","targetScore":5}
-githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordfun-database.txt","autoLoadOnStart":true,"autoSaveOnline":true}
-
 [FOLDERS]
 # Each [FOLDER] block stores a vocabulary folder.
 
-[FOLDER]
-id = folder-1795713172970-8pog
-name = Questions 1
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-1795701559751-m8wx
-name = Activities Folder
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-1795698172955-mol7
-name = Animal Folder
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-1795690214340-th6m
-name = Sentence Folder1
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = animals
-name = Wild Animals
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = space
-name = Space & Science
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = food
-name = Yummy Treats
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = sentences
-name = Story Sentences
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-starter-animals
-name = Animals & Pets
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-starter-school
-name = School, Arts & Fun
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-starter-space
-name = Space & Travel
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-starter-food
-name = Food & Treats
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
-[FOLDER]
-id = folder-starter-nature
-name = Nature & Weather
-createdAt = 2026-12-14T06:36:36.784Z
-updatedAt = 2026-12-14T06:36:36.784Z
-
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
-
-[ITEM]
-id = custom-1797229958951-vtwb
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Crawl
-hint = Think of "Centipede" (5 letters, starts with C)!
-imagePreset = centipede
-
-[ITEM]
-id = custom-1797229930513-jclt
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Jump
-hint = Think of "Frog" (4 letters, starts with J)!
-imagePreset = frog
-
-[ITEM]
-id = custom-1797229871521-ymfr
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Walk
-hint = Think of "Lion" (7 letters, starts with W)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1797229842267-c2b7
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Run
-hint = Think of "Running Shoe" (3 letters, starts with R)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796708322692-pbqp
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Pig
-hint = Animals word · 3 letters, starts with "P"!
-imagePreset = pig
-
-[ITEM]
-id = custom-1796708292230-jqxq
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Hen
-hint = Think of "Chicken" (3 letters, starts with H)!
-imagePreset = chicken
-
-[ITEM]
-id = custom-1796707258693-6hno
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Cow
-hint = Animals word · 3 letters, starts with "C"!
-imagePreset = cow
-
-[ITEM]
-id = custom-1796706522593-4o5x
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Kick
-hint = Think of "Scooter" (4 letters, starts with K)!
-imagePreset = scooter
-
-[ITEM]
-id = custom-1796706341700-59lg
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Punch
-hint = Vocabulary Fun word · 5 letters, starts with "P"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EP%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1796661179957-814c
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Talk
-hint = Think of "Parrot" (4 letters, starts with T)!
-imagePreset = parrot
-
-[ITEM]
-id = custom-1796660937648-93u1
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Crawl
-hint = Think of "Centipede" (5 letters, starts with C)!
-imagePreset = centipede
-
-[ITEM]
-id = custom-1796660887318-09c1
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Walk
-hint = Think of "Running Shoe" (4 letters, starts with W)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796660831851-kmwb
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Run
-hint = Vocabulary Fun word · 7 letters, starts with "R"!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796222441930-l9gg
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are pretty.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%2310B981%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1796222431339-6r8j
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are beautiful.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%230EA5E9%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795792120345-x963
-folderId = folder-starter-school
-mode = sentence
-category = Clothes & Body
-text = What is this?
-hint = 3-word clothes & body sentence starting with "What"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F59E0B%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EW%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795767325719-m8u7
-folderId = folder-starter-school
-mode = sentence
-category = Toys & Music
-text = Play
-hint = Think of "Ball" (4 letters, starts with P)!
-imagePreset = ball
-
-[ITEM]
-id = custom-1795760208758-y4b4
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Jump
-hint = Think of "Frog" (4 letters, starts with J)!
-imagePreset = frog
-
-[ITEM]
-id = custom-1795698185831-ehdh
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Dog
-hint = Think of "Puppy" (3 letters, starts with D)!
-imagePreset = puppy
-
-[ITEM]
-id = custom-1795698184055-8ecd
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Cat
-hint = Think of "Kitty" (3 letters, starts with C)!
-imagePreset = cat
-
-[ITEM]
-id = custom-1795690294696-9240
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are gorgeous.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795690286169-xuo6
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are fabulous.
-hint = 3-word vocabulary fun sentence starting with "She"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795690275899-wkt2
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are lovely.
-hint = 3-word giraffe sentence starting with "I"!
-imagePreset = rose
-
-[ITEM]
-id = w_tiger
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = TIGER
-hint = Big orange jungle cat with dark stripes
-imagePreset = tiger
-
-[ITEM]
-id = w_panda
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = PANDA
-hint = Black and white bear that loves bamboo
-imagePreset = panda
-
-[ITEM]
-id = w_fox
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = FOX
-hint = Clever woodland animal with a bushy tail
-imagePreset = fox
-
-[ITEM]
-id = w_whale
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = WHALE
-hint = Giant ocean mammal that sprays water
-imagePreset = whale
-
-[ITEM]
-id = w_zebra
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = ZEBRA
-hint = Striped horse from the sunny savanna
-imagePreset = zebra
-
-[ITEM]
-id = w_eagle
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = EAGLE
-hint = Soaring bird with sharp eyes
-imagePreset = eagle
-
-[ITEM]
-id = w_rocket
-folderId = folder-starter-space
-mode = sentence
-category = Vehicles & Space
-text = ROCKET
-hint = Blasts astronauts high into outer space
-imagePreset = rocket
-
-[ITEM]
-id = w_planet
-folderId = folder-starter-space
-mode = sentence
-category = Vehicles & Space
-text = PLANET
-hint = A big round world orbiting a star
-imagePreset = earth
-
-[ITEM]
-id = w_comet
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = COMET
-hint = Icy space rock with a glowing tail
-imagePreset = comet
-
-[ITEM]
-id = w_orbit
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = ORBIT
-hint = Curved path around a moon or sun
-imagePreset = satellite
-
-[ITEM]
-id = w_lunar
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = LUNAR
-hint = Everything related to our bright moon
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EL%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = w_apple
-folderId = folder-starter-food
-mode = sentence
-category = Food & Treats
-text = APPLE
-hint = Crisp red fruit that grows on trees
-imagePreset = apple
-
-[ITEM]
-id = w_pizza
-folderId = folder-starter-food
-mode = sentence
-category = Food & Treats
-text = PIZZA
-hint = Cheesy warm slice with tasty toppings
-imagePreset = pizza
-
-[ITEM]
-id = w_melon
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = MELON
-hint = Sweet juicy summer fruit
-imagePreset = watermelon
-
-[ITEM]
-id = w_berry
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = BERRY
-hint = Tiny sweet fruit in muffins and jam
-imagePreset = strawberry
-
-[ITEM]
-id = w_bread
-folderId = folder-starter-food
-mode = sentence
-category = Food & Treats
-text = BREAD
-hint = Baked golden loaf for sandwiches
-imagePreset = sandwich
-
-[ITEM]
-id = s_fox
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = The quick fox jumps over the log
-hint = A playful woodland fox leaping in the forest
-imagePreset = fox
-
-[ITEM]
-id = s_rocket
-folderId = folder-starter-nature
-mode = sentence
-category = Nature & Sky
-text = Our shiny rocket zooms past bright stars
-hint = Space adventure flying through the night sky
-imagePreset = star
-
-[ITEM]
-id = s_owl
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Wise owls read big books at night
-hint = Midnight reading session in the treehouse
-imagePreset = owl
-
-[ITEM]
-id = s_picnic
-folderId = folder-starter-food
-mode = sentence
-category = Food & Treats
-text = We share sweet apples on sunny hills
-hint = A cheerful outdoor snack with friends
-imagePreset = apple
-
-[ITEM]
-id = s_ocean
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Blue whales sing gentle songs under water
-hint = Deep ocean music from giant sea creatures
-imagePreset = whale
-
-[ITEM]
-id = qs_story_sentences
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Yellow bees dance around blooming spring flowers
-hint = Busy pollinators in a sunny garden
-imagePreset = flower
-
-[ITEM]
-id = qs_story_sentences
-folderId = folder-starter-animals
-mode = sentence
-category = Animals
-text = Yellow bees dance around blooming spring flowers
-hint = Busy pollinators in a sunny garden
-imagePreset = flower
 
 [GAME_SAVES]
 # Each [GAME_SAVE] block stores saved settings and setups for an installed/compiled game.
@@ -571,3 +56,696 @@ gameTitle = Bubble Pop! Official
 updatedAt = 2026-12-13T08:33:32.144Z
 relaxedOnlineSandbox = false
 data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.1,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1325","bubble_pop_custom_folders_v1":"[{\"id\":\"custom-1796902583106\",\"name\":\"Testing\",\"description\":\"Custom letters folder (3 items).\",\"kind\":\"letters\",\"coverImage\":\"/assets/art/folder_card_custom.webp\",\"items\":[\"A\",\"B\",\"C\"],\"isCustom\":true}]"}
+
+
+============================================================
+WORD GENIUS DATABASE (NOTEPAD FORMAT v1)
+UPDATED: 2026-12-14T06:37:22.403Z
+============================================================
+
+[STATS]
+GAMES_PLAYED = 1
+PUZZLES_SOLVED = 5
+BEST_STREAK = 5
+VS_WINS_P1 = 0
+VS_WINS_P2 = 0
+
+[SETTINGS]
+MASTER_VOLUME = 0.85
+BGM_VOLUME = 0.45
+SFX_VOLUME = 0.8
+BGM_MUTED = false
+SFX_MUTED = false
+TTS_ENABLED = true
+TTS_RATE = 0.92
+AUTO_SPEAK_DEFAULT = true
+LARGE_TILES = false
+REDUCED_MOTION = false
+
+[FOLDER]
+ID = folder-1795713172970-8pog
+NAME = Questions 1
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-1795701559751-m8wx
+NAME = Activities Folder
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-1795698172955-mol7
+NAME = Animal Folder
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-1795690214340-th6m
+NAME = Sentence Folder1
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = animals
+NAME = Wild Animals
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = space
+NAME = Space & Science
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = food
+NAME = Yummy Treats
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = sentences
+NAME = Story Sentences
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-starter-animals
+NAME = Animals & Pets
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-starter-school
+NAME = School, Arts & Fun
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-starter-space
+NAME = Space & Travel
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-starter-food
+NAME = Food & Treats
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[FOLDER]
+ID = folder-starter-nature
+NAME = Nature & Weather
+COLOR = #3B82F6
+ICON = folder
+COVER = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1797229958951-vtwb
+FOLDER_ID = animals
+TYPE = word
+TEXT = Crawl
+HINT = Think of "Centipede" (5 letters, starts with C)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1797229930513-jclt
+FOLDER_ID = animals
+TYPE = word
+TEXT = Jump
+HINT = Think of "Frog" (4 letters, starts with J)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1797229871521-ymfr
+FOLDER_ID = animals
+TYPE = word
+TEXT = Walk
+HINT = Think of "Lion" (7 letters, starts with W)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1797229842267-c2b7
+FOLDER_ID = animals
+TYPE = word
+TEXT = Run
+HINT = Think of "Running Shoe" (3 letters, starts with R)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796708322692-pbqp
+FOLDER_ID = animals
+TYPE = word
+TEXT = Pig
+HINT = Animals word · 3 letters, starts with "P"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796708292230-jqxq
+FOLDER_ID = animals
+TYPE = word
+TEXT = Hen
+HINT = Think of "Chicken" (3 letters, starts with H)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796707258693-6hno
+FOLDER_ID = animals
+TYPE = word
+TEXT = Cow
+HINT = Animals word · 3 letters, starts with "C"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796706522593-4o5x
+FOLDER_ID = animals
+TYPE = word
+TEXT = Kick
+HINT = Think of "Scooter" (4 letters, starts with K)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796706341700-59lg
+FOLDER_ID = animals
+TYPE = word
+TEXT = Punch
+HINT = Vocabulary Fun word · 5 letters, starts with "P"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796661179957-814c
+FOLDER_ID = animals
+TYPE = word
+TEXT = Talk
+HINT = Think of "Parrot" (4 letters, starts with T)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796660937648-93u1
+FOLDER_ID = animals
+TYPE = word
+TEXT = Crawl
+HINT = Think of "Centipede" (5 letters, starts with C)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796660887318-09c1
+FOLDER_ID = animals
+TYPE = word
+TEXT = Walk
+HINT = Think of "Running Shoe" (4 letters, starts with W)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796660831851-kmwb
+FOLDER_ID = animals
+TYPE = word
+TEXT = Run
+HINT = Vocabulary Fun word · 7 letters, starts with "R"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796222441930-l9gg
+FOLDER_ID = animals
+TYPE = word
+TEXT = You are pretty.
+HINT = 3-word vocabulary fun sentence starting with "You"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1796222431339-6r8j
+FOLDER_ID = animals
+TYPE = word
+TEXT = You are beautiful.
+HINT = 3-word vocabulary fun sentence starting with "You"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795792120345-x963
+FOLDER_ID = animals
+TYPE = word
+TEXT = What is this?
+HINT = 3-word clothes & body sentence starting with "What"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795767325719-m8u7
+FOLDER_ID = animals
+TYPE = word
+TEXT = Play
+HINT = Think of "Ball" (4 letters, starts with P)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795760208758-y4b4
+FOLDER_ID = animals
+TYPE = word
+TEXT = Jump
+HINT = Think of "Frog" (4 letters, starts with J)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795698185831-ehdh
+FOLDER_ID = animals
+TYPE = word
+TEXT = Dog
+HINT = Think of "Puppy" (3 letters, starts with D)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795698184055-8ecd
+FOLDER_ID = animals
+TYPE = word
+TEXT = Cat
+HINT = Think of "Kitty" (3 letters, starts with C)!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795690294696-9240
+FOLDER_ID = animals
+TYPE = word
+TEXT = You are gorgeous.
+HINT = 3-word vocabulary fun sentence starting with "You"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795690286169-xuo6
+FOLDER_ID = animals
+TYPE = word
+TEXT = You are fabulous.
+HINT = 3-word vocabulary fun sentence starting with "She"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = custom-1795690275899-wkt2
+FOLDER_ID = animals
+TYPE = word
+TEXT = You are lovely.
+HINT = 3-word giraffe sentence starting with "I"!
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_tiger
+FOLDER_ID = animals
+TYPE = word
+TEXT = TIGER
+HINT = Big orange jungle cat with dark stripes
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_panda
+FOLDER_ID = animals
+TYPE = word
+TEXT = PANDA
+HINT = Black and white bear that loves bamboo
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_fox
+FOLDER_ID = animals
+TYPE = word
+TEXT = FOX
+HINT = Clever woodland animal with a bushy tail
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_whale
+FOLDER_ID = animals
+TYPE = word
+TEXT = WHALE
+HINT = Giant ocean mammal that sprays water
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_zebra
+FOLDER_ID = animals
+TYPE = word
+TEXT = ZEBRA
+HINT = Striped horse from the sunny savanna
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_eagle
+FOLDER_ID = animals
+TYPE = word
+TEXT = EAGLE
+HINT = Soaring bird with sharp eyes
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_rocket
+FOLDER_ID = animals
+TYPE = word
+TEXT = ROCKET
+HINT = Blasts astronauts high into outer space
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_planet
+FOLDER_ID = animals
+TYPE = word
+TEXT = PLANET
+HINT = A big round world orbiting a star
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_comet
+FOLDER_ID = animals
+TYPE = word
+TEXT = COMET
+HINT = Icy space rock with a glowing tail
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_orbit
+FOLDER_ID = animals
+TYPE = word
+TEXT = ORBIT
+HINT = Curved path around a moon or sun
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_lunar
+FOLDER_ID = animals
+TYPE = word
+TEXT = LUNAR
+HINT = Everything related to our bright moon
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_apple
+FOLDER_ID = animals
+TYPE = word
+TEXT = APPLE
+HINT = Crisp red fruit that grows on trees
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_pizza
+FOLDER_ID = animals
+TYPE = word
+TEXT = PIZZA
+HINT = Cheesy warm slice with tasty toppings
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_melon
+FOLDER_ID = animals
+TYPE = word
+TEXT = MELON
+HINT = Sweet juicy summer fruit
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_berry
+FOLDER_ID = animals
+TYPE = word
+TEXT = BERRY
+HINT = Tiny sweet fruit in muffins and jam
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = w_bread
+FOLDER_ID = animals
+TYPE = word
+TEXT = BREAD
+HINT = Baked golden loaf for sandwiches
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_fox
+FOLDER_ID = animals
+TYPE = word
+TEXT = The quick fox jumps over the log
+HINT = A playful woodland fox leaping in the forest
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_rocket
+FOLDER_ID = animals
+TYPE = word
+TEXT = Our shiny rocket zooms past bright stars
+HINT = Space adventure flying through the night sky
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_owl
+FOLDER_ID = animals
+TYPE = word
+TEXT = Wise owls read big books at night
+HINT = Midnight reading session in the treehouse
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_picnic
+FOLDER_ID = animals
+TYPE = word
+TEXT = We share sweet apples on sunny hills
+HINT = A cheerful outdoor snack with friends
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_ocean
+FOLDER_ID = animals
+TYPE = word
+TEXT = Blue whales sing gentle songs under water
+HINT = Deep ocean music from giant sea creatures
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = qs_story_sentences
+FOLDER_ID = animals
+TYPE = word
+TEXT = Yellow bees dance around blooming spring flowers
+HINT = Busy pollinators in a sunny garden
+CUSTOM_BLANKS = 
+IMAGE = 
+CREATED = 2026-12-14T06:37:22.403Z
+UPDATED = 2026-12-14T06:37:22.403Z
+
+[ITEM]
+ID = s_garden
+FOLDER_ID = sentences
+TYPE = sentence
+TEXT = Yellow bees dance around blooming spring flowers
+HINT = Busy pollinators in a sunny garden
+CUSTOM_BLANKS = 1,5
+IMAGE = 
+CREATED = 2026-12-13T12:00:00.000Z
+UPDATED = 2026-12-13T12:00:00.000Z
+
+[QUICK_SETUP]
+ID = qs_animal_vowels
+NAME = Animal Vowels Warmup
+MODE = word
+PLAY_MODE = single
+VS_DECK_MODE = same
+FOLDERS = animals,food
+CARD_COUNT = 6
+BLANK_COUNT = half
+BLANK_STRATEGY = vowels
+AUTO_SPEAK = true
+SHOW_HINTS = true
+CREATED = 2026-12-13T12:00:00.000Z
+UPDATED = 2026-12-13T12:00:00.000Z
+
+[QUICK_SETUP]
+ID = qs_space_vs
+NAME = Space Scramble VS Race
+MODE = word_scramble
+PLAY_MODE = vs
+VS_DECK_MODE = same
+FOLDERS = space
+CARD_COUNT = 5
+BLANK_COUNT = half
+BLANK_STRATEGY = random
+AUTO_SPEAK = false
+SHOW_HINTS = true
+CREATED = 2026-12-13T12:00:00.000Z
+UPDATED = 2026-12-13T12:00:00.000Z
+
+[QUICK_SETUP]
+ID = qs_story_sentences
+NAME = Story Sentence Builder
+MODE = sentence
+PLAY_MODE = single
+VS_DECK_MODE = same
+FOLDERS = sentences
+CARD_COUNT = 5
+BLANK_COUNT = half
+BLANK_STRATEGY = edges
+AUTO_SPEAK = true
+SHOW_HINTS = true
+CREATED = 2026-12-13T12:00:00.000Z
+UPDATED = 2026-12-13T12:00:00.000Z
