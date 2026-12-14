@@ -5,16 +5,16 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-14T17:48:38.153Z
-@FOLDER_COUNT: 2
-@ITEM_COUNT: 1
+@SAVED_AT: 2026-12-14T17:48:41.821Z
+@FOLDER_COUNT: 1
+@ITEM_COUNT: 0
 @GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = sentence
 playerMode = single
 interactionMode = move_tap
-selectedFolderId = folder-starter-nature
+selectedFolderId = folder-1797270516645-0fmv
 showNumberHints = false
 theme = dark
 connectDotsTheme = light
@@ -42,23 +42,8 @@ name = New Folder
 createdAt = 2026-12-14T17:48:36.645Z
 updatedAt = 2026-12-14T17:48:36.645Z
 
-[FOLDER]
-id = folder-starter-nature
-name = Nature & Weather
-createdAt = 2026-12-14T11:23:40.527Z
-updatedAt = 2026-12-14T11:23:40.527Z
-
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
-
-[ITEM]
-id = s_rocket
-folderId = folder-starter-nature
-mode = sentence
-category = Nature & Sky
-text = Our shiny rocket zooms past bright stars
-hint = Space adventure flying through the night sky
-imagePreset = star
 
 [GAME_SAVES]
 # Each [GAME_SAVE] block stores saved settings and setups for an installed/compiled game.
