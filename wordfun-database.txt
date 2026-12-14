@@ -5,10 +5,10 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-14T04:17:19.183Z
+@SAVED_AT: 2026-12-14T04:17:58.522Z
 @FOLDER_COUNT: 4
 @ITEM_COUNT: 19
-@GAME_SAVE_COUNT: 5
+@GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = spelling
@@ -16,7 +16,7 @@ playerMode = single
 interactionMode = swap_line
 selectedFolderId = folder-1795713172970-8pog
 showNumberHints = false
-theme = dark
+theme = light
 connectDotsTheme = dark
 uiTheme = window_pixels
 launcherAudio = {"musicEnabled":false,"musicVolume":0.25,"sfxEnabled":true,"sfxVolume":0.75,"soundEventsEnabled":true,"soundEventsVolume":0.85}
@@ -313,3 +313,10 @@ gameTitle = Whack a Mole GS
 updatedAt = 2026-12-14T04:02:36.880Z
 relaxedOnlineSandbox = true
 data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"reducedMotion\":false}","whackamole_gs_setup_v1":"{\"mode\":\"single\",\"vsStyle\":\"simultaneous\",\"contentSource\":\"folder\",\"folderId\":\"folder-1795701559751-m8wx\",\"selectedLetters\":[\"A\",\"B\",\"C\",\"D\",\"E\"],\"letterCase\":\"big\",\"distractionsEnabled\":true,\"difficulty\":\"easy\",\"targetCount\":40,\"timeLimitEnabled\":false,\"timeLimitSeconds\":60}","whackamole_gs_custom_folders_v1":"[{\"id\":\"folder-1795713172970-8pog\",\"name\":\"Questions 1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (1 items).\",\"accentColor\":\"#2563EB\",\"items\":[\"What is this?\"],\"isBuiltIn\":false,\"createdAt\":1795713172970},{\"id\":\"folder-1795701559751-m8wx\",\"name\":\"Activities Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (8 items).\",\"accentColor\":\"#16A34A\",\"items\":[\"Kick\",\"Punch\",\"Talk\",\"Crawl\",\"Walk\",\"Run\",\"Play\",\"Jump\"],\"isBuiltIn\":false,\"createdAt\":1795701559751},{\"id\":\"folder-1795698172955-mol7\",\"name\":\"Animal Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (5 items).\",\"accentColor\":\"#EA580C\",\"items\":[\"Pig\",\"Hen\",\"Cow\",\"Dog\",\"Cat\"],\"isBuiltIn\":false,\"createdAt\":1795698172954},{\"id\":\"folder-1795690214340-th6m\",\"name\":\"Sentence Folder1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Sentence\",\"accentColor\":\"#7C3AED\",\"items\":[\"You are pretty.\",\"You are beautiful.\",\"You are gorgeous.\",\"You are fabulous.\",\"You are lovely.\"],\"isBuiltIn\":false,\"createdAt\":1795690214340}]","whackamole_gs_campaign_v1":"{\"highestUnlockedStage\":2,\"stageStars\":{\"1\":3},\"stageBestScore\":{\"1\":1910},\"totalCarryoverTime\":42}"}
+
+[GAME_SAVE]
+gameId = cg_ea4a3ebf393f362e
+gameTitle = Word Genius v1
+updatedAt = 2026-12-10T17:47:01.042Z
+relaxedOnlineSandbox = false
+data = {"word_genius_cleared_default_templates_v1":"1","word_genius_folders_v1":"[]","word_genius_settings_v1":"{\"soundEnabled\":true,\"soundVolume\":0.65,\"musicEnabled\":true,\"musicVolume\":0.15,\"showHints\":true,\"autoCheckWhenFull\":true,\"showTimer\":true,\"highContrastTiles\":false}","word_genius_profiles_v1":"[{\"name\":\"Activities Folder · Word Mode\",\"description\":\"VS Race · 4 rounds\",\"playType\":\"vs\",\"vsChallengeType\":\"random\",\"folderId\":\"folder-1795701559751-m8wx\",\"mode\":\"word-mode\",\"setup\":{\"missingLetterCount\":2,\"missingLetterStrategy\":\"random\",\"customMissingLetters\":[\"A\",\"E\",\"I\",\"O\",\"U\"],\"missingWordCount\":2,\"missingWordStrategy\":\"keywords\",\"customMissingWords\":[],\"roundsPerMatch\":4},\"paletteId\":\"sunny-gold\",\"id\":\"profile-1796830283152-6pbo\",\"createdAt\":1796830283152},{\"name\":\"Animal Folder · Word Scramble\",\"description\":\"Solo · 4 rounds\",\"playType\":\"single\",\"vsChallengeType\":\"same\",\"folderId\":\"folder-1795698172955-mol7\",\"mode\":\"word-scramble\",\"setup\":{\"missingLetterCount\":2,\"missingLetterStrategy\":\"random\",\"customMissingLetters\":[\"A\",\"E\",\"I\",\"O\",\"U\"],\"missingWordCount\":2,\"missingWordStrategy\":\"keywords\",\"customMissingWords\":[],\"roundsPerMatch\":4},\"paletteId\":\"coral-sunset\",\"id\":\"profile-1796829793159-h98t\",\"createdAt\":1796829793159}]","word_genius_wordfun_override_decision_v1":"yes"}
