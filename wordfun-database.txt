@@ -5,16 +5,16 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-14T17:48:28.893Z
-@FOLDER_COUNT: 4
-@ITEM_COUNT: 32
+@SAVED_AT: 2026-12-14T17:48:31.336Z
+@FOLDER_COUNT: 3
+@ITEM_COUNT: 7
 @GAME_SAVE_COUNT: 6
 
 [SETTINGS]
 gameMode = sentence
 playerMode = single
 interactionMode = move_tap
-selectedFolderId = folder-starter-school
+selectedFolderId = folder-starter-space
 showNumberHints = false
 theme = dark
 connectDotsTheme = light
@@ -35,12 +35,6 @@ githubSync = {"repo":"TeacherJelly/WorldFunV2","branch":"main","filePath":"wordf
 
 [FOLDERS]
 # Each [FOLDER] block stores a vocabulary folder.
-
-[FOLDER]
-id = folder-starter-school
-name = School, Arts & Fun
-createdAt = 2026-12-14T11:23:40.527Z
-updatedAt = 2026-12-14T11:23:40.527Z
 
 [FOLDER]
 id = folder-starter-space
@@ -64,186 +58,6 @@ updatedAt = 2026-12-14T11:23:40.527Z
 # Each [ITEM] block represents one sentence or spelling word.
 
 [ITEM]
-id = custom-1797229958951-vtwb
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Crawl
-hint = Think of "Centipede" (5 letters, starts with C)!
-imagePreset = centipede
-
-[ITEM]
-id = custom-1797229930513-jclt
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Jump
-hint = Think of "Frog" (4 letters, starts with J)!
-imagePreset = frog
-
-[ITEM]
-id = custom-1797229871521-ymfr
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Walk
-hint = Think of "Lion" (7 letters, starts with W)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1797229842267-c2b7
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Run
-hint = Think of "Running Shoe" (3 letters, starts with R)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796708292230-jqxq
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Hen
-hint = Think of "Chicken" (3 letters, starts with H)!
-imagePreset = chicken
-
-[ITEM]
-id = custom-1796706522593-4o5x
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Kick
-hint = Think of "Scooter" (4 letters, starts with K)!
-imagePreset = scooter
-
-[ITEM]
-id = custom-1796706341700-59lg
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Punch
-hint = Vocabulary Fun word · 5 letters, starts with "P"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EP%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1796661179957-814c
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Talk
-hint = Think of "Parrot" (4 letters, starts with T)!
-imagePreset = parrot
-
-[ITEM]
-id = custom-1796660937648-93u1
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Crawl
-hint = Think of "Centipede" (5 letters, starts with C)!
-imagePreset = centipede
-
-[ITEM]
-id = custom-1796660887318-09c1
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Walk
-hint = Think of "Running Shoe" (4 letters, starts with W)!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796660831851-kmwb
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Run
-hint = Vocabulary Fun word · 7 letters, starts with "R"!
-imagePreset = sneaker
-
-[ITEM]
-id = custom-1796222441930-l9gg
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are pretty.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%2310B981%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1796222431339-6r8j
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are beautiful.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%230EA5E9%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795792120345-x963
-folderId = folder-starter-school
-mode = sentence
-category = Clothes & Body
-text = What is this?
-hint = 3-word clothes & body sentence starting with "What"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F59E0B%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EW%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795767325719-m8u7
-folderId = folder-starter-school
-mode = sentence
-category = Toys & Music
-text = Play
-hint = Think of "Ball" (4 letters, starts with P)!
-imagePreset = ball
-
-[ITEM]
-id = custom-1795760208758-y4b4
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = Jump
-hint = Think of "Frog" (4 letters, starts with J)!
-imagePreset = frog
-
-[ITEM]
-id = custom-1795690294696-9240
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are gorgeous.
-hint = 3-word vocabulary fun sentence starting with "You"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795690286169-xuo6
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are fabulous.
-hint = 3-word vocabulary fun sentence starting with "She"!
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
-id = custom-1795690275899-wkt2
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = You are lovely.
-hint = 3-word giraffe sentence starting with "I"!
-imagePreset = rose
-
-[ITEM]
-id = w_eagle
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = EAGLE
-hint = Soaring bird with sharp eyes
-imagePreset = eagle
-
-[ITEM]
 id = w_rocket
 folderId = folder-starter-space
 mode = sentence
@@ -262,33 +76,6 @@ hint = A big round world orbiting a star
 imagePreset = earth
 
 [ITEM]
-id = w_comet
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = COMET
-hint = Icy space rock with a glowing tail
-imagePreset = comet
-
-[ITEM]
-id = w_orbit
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = ORBIT
-hint = Curved path around a moon or sun
-imagePreset = satellite
-
-[ITEM]
-id = w_lunar
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = LUNAR
-hint = Everything related to our bright moon
-imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EL%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
-
-[ITEM]
 id = w_apple
 folderId = folder-starter-food
 mode = sentence
@@ -305,24 +92,6 @@ category = Food & Treats
 text = PIZZA
 hint = Cheesy warm slice with tasty toppings
 imagePreset = pizza
-
-[ITEM]
-id = w_melon
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = MELON
-hint = Sweet juicy summer fruit
-imagePreset = watermelon
-
-[ITEM]
-id = w_berry
-folderId = folder-starter-school
-mode = sentence
-category = Vocabulary Fun
-text = BERRY
-hint = Tiny sweet fruit in muffins and jam
-imagePreset = strawberry
 
 [ITEM]
 id = w_bread
