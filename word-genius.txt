@@ -1,12 +1,12 @@
 # WORD GENIUS PLAIN-TEXT DATABASE
 FORMAT=WORD_GENIUS_TXT_V1
 LAYER=LAYER_1_WORD_GENIUS
-UPDATED_AT=2026-12-15T17:16:33.592Z
+UPDATED_AT=2026-12-15T17:29:57.956Z
 
 [SETTINGS]
 soundEnabled=true
 soundVolume=0.65
-musicEnabled=true
+musicEnabled=false
 musicVolume=0.25
 showHints=true
 autoCheckWhenFull=true
@@ -50,7 +50,7 @@ createdAt=1797354366134
 [/PROFILE]
 
 [FOLDER]
-id= folder-1797270516645-0fmv
+id=folder-1797270516645-0fmv
 name= Animals GL
 category=Custom
 description= Loaded from Word Fun! GitHub database (5 items).
@@ -122,7 +122,7 @@ photoUrl=https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Big-House-Mocc
 [/FOLDER]
 
 [FOLDER]
-id= qs_story_sentences
+id=qs_story_sentences
 name= Story Sentence Builder
 category=Custom
 description=Imported from .txt file
@@ -131,7 +131,7 @@ isCustom=true
 [/FOLDER]
 
 [FOLDER]
-id= folder-1795713172970-8pog
+id=folder-1795713172970-8pog
 name= Questions 1
 category=Custom
 description= Loaded from Word Fun! GitHub database (1 items).
@@ -140,7 +140,7 @@ isCustom=true
 [/FOLDER]
 
 [FOLDER]
-id= folder-1795701559751-m8wx
+id=folder-1795701559751-m8wx
 name= Activities Folder
 category=Custom
 description= Loaded from Word Fun! GitHub database (8 items).
@@ -149,7 +149,7 @@ isCustom=true
 [/FOLDER]
 
 [FOLDER]
-id= folder-1795698172955-mol7
+id=folder-1795698172955-mol7
 name= Animal Folder
 category=Custom
 description= Loaded from Word Fun! GitHub database (5 items).
@@ -158,7 +158,7 @@ isCustom=true
 [/FOLDER]
 
 [FOLDER]
-id= custom-1797334231640-3-4
+id=custom-1797334231640-3-4
 name= Sentence Folder1
 category=Custom
 description= Sentence
