@@ -5,9 +5,9 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-15T05:17:30.293Z
-@FOLDER_COUNT: 1
-@ITEM_COUNT: 5
+@SAVED_AT: 2026-12-15T11:30:30.974Z
+@FOLDER_COUNT: 5
+@ITEM_COUNT: 24
 @GAME_SAVE_COUNT: 6
 
 [SETTINGS]
@@ -41,7 +41,36 @@ connectDotsCard = {"title":"Connect The Dots Word Game","subtitle":"Interactive 
 id = folder-1797270516645-0fmv
 name = Animals GL
 createdAt = 2026-12-14T17:48:36.645Z
-updatedAt = 2026-12-14T17:51:28.567Z
+updatedAt = 2026-12-15T11:30:30.974Z
+description = Loaded from Word Fun! GitHub database (5 items).
+
+[FOLDER]
+id = folder-1795713172970-8pog
+name = Questions 1
+description = Loaded from Word Fun! GitHub database (1 items).
+createdAt = 2026-11-26T17:12:52.970Z
+updatedAt = 2026-12-15T11:30:30.974Z
+
+[FOLDER]
+id = folder-1795701559751-m8wx
+name = Activities Folder
+description = Loaded from Word Fun! GitHub database (8 items).
+createdAt = 2026-11-26T13:59:19.751Z
+updatedAt = 2026-12-15T11:30:30.974Z
+
+[FOLDER]
+id = folder-1795698172955-mol7
+name = Animal Folder
+description = Loaded from Word Fun! GitHub database (5 items).
+createdAt = 2026-11-26T13:02:52.954Z
+updatedAt = 2026-12-15T11:30:30.974Z
+
+[FOLDER]
+id = folder-1795690214340-th6m
+name = Sentence Folder1
+description = Sentence
+createdAt = 2026-11-26T10:50:14.340Z
+updatedAt = 2026-12-15T11:30:30.974Z
 
 [VOCABULARY]
 # Each [ITEM] block represents one sentence or spelling word.
@@ -101,15 +130,167 @@ isCustom = true
 imageName = Selected: June odd eyed cat cropped
 imageUrl = data:image/webp;base64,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
 
+[ITEM]
+id = custom-1797334231640-0-0
+folderId = folder-1795713172970-8pog
+mode = spelling
+category = Vocabulary
+text = What is this?
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-0
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Kick
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-1
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Punch
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-2
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Talk
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-3
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Crawl
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-4
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Walk
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-5
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Run
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-6
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Play
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-1-7
+folderId = folder-1795701559751-m8wx
+mode = spelling
+category = Vocabulary
+text = Jump
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-2-0
+folderId = folder-1795698172955-mol7
+mode = spelling
+category = Vocabulary
+text = Pig
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-2-1
+folderId = folder-1795698172955-mol7
+mode = spelling
+category = Vocabulary
+text = Hen
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-2-2
+folderId = folder-1795698172955-mol7
+mode = spelling
+category = Vocabulary
+text = Cow
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-2-3
+folderId = folder-1795698172955-mol7
+mode = spelling
+category = Vocabulary
+text = Dog
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-2-4
+folderId = folder-1795698172955-mol7
+mode = spelling
+category = Vocabulary
+text = Cat
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-3-0
+folderId = folder-1795690214340-th6m
+mode = spelling
+category = Vocabulary
+text = You are pretty.
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-3-1
+folderId = folder-1795690214340-th6m
+mode = spelling
+category = Vocabulary
+text = You are beautiful.
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-3-2
+folderId = folder-1795690214340-th6m
+mode = spelling
+category = Vocabulary
+text = You are gorgeous.
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-3-3
+folderId = folder-1795690214340-th6m
+mode = spelling
+category = Vocabulary
+text = You are fabulous.
+isCustom = true
+
+[ITEM]
+id = custom-1797334231640-3-4
+folderId = folder-1795690214340-th6m
+mode = spelling
+category = Vocabulary
+text = You are lovely.
+isCustom = true
+
 [GAME_SAVES]
 # Each [GAME_SAVE] block stores saved settings and setups for an installed/compiled game.
 
 [GAME_SAVE]
 gameId = cg_6ed52e2c30486ebb
 gameTitle = Whack a Mole GS
-updatedAt = 2026-12-14T04:02:36.880Z
+updatedAt = 2026-12-15T11:30:30.974Z
 relaxedOnlineSandbox = true
-data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"reducedMotion\":false}","whackamole_gs_setup_v1":"{\"mode\":\"single\",\"vsStyle\":\"simultaneous\",\"contentSource\":\"folder\",\"folderId\":\"folder-1795701559751-m8wx\",\"selectedLetters\":[\"A\",\"B\",\"C\",\"D\",\"E\"],\"letterCase\":\"big\",\"distractionsEnabled\":true,\"difficulty\":\"easy\",\"targetCount\":40,\"timeLimitEnabled\":false,\"timeLimitSeconds\":60}","whackamole_gs_custom_folders_v1":"[{\"id\":\"folder-1795713172970-8pog\",\"name\":\"Questions 1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (1 items).\",\"accentColor\":\"#2563EB\",\"items\":[\"What is this?\"],\"isBuiltIn\":false,\"createdAt\":1795713172970},{\"id\":\"folder-1795701559751-m8wx\",\"name\":\"Activities Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (8 items).\",\"accentColor\":\"#16A34A\",\"items\":[\"Kick\",\"Punch\",\"Talk\",\"Crawl\",\"Walk\",\"Run\",\"Play\",\"Jump\"],\"isBuiltIn\":false,\"createdAt\":1795701559751},{\"id\":\"folder-1795698172955-mol7\",\"name\":\"Animal Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (5 items).\",\"accentColor\":\"#EA580C\",\"items\":[\"Pig\",\"Hen\",\"Cow\",\"Dog\",\"Cat\"],\"isBuiltIn\":false,\"createdAt\":1795698172954},{\"id\":\"folder-1795690214340-th6m\",\"name\":\"Sentence Folder1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Sentence\",\"accentColor\":\"#7C3AED\",\"items\":[\"You are pretty.\",\"You are beautiful.\",\"You are gorgeous.\",\"You are fabulous.\",\"You are lovely.\"],\"isBuiltIn\":false,\"createdAt\":1795690214340}]","whackamole_gs_campaign_v1":"{\"highestUnlockedStage\":2,\"stageStars\":{\"1\":3},\"stageBestScore\":{\"1\":1910},\"totalCarryoverTime\":42}"}
+data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"reducedMotion\":false}","whackamole_gs_setup_v1":"{\"mode\":\"single\",\"vsStyle\":\"simultaneous\",\"contentSource\":\"folder\",\"folderId\":\"folder-1795701559751-m8wx\",\"selectedLetters\":[\"A\",\"B\",\"C\",\"D\",\"E\"],\"letterCase\":\"big\",\"distractionsEnabled\":true,\"difficulty\":\"easy\",\"targetCount\":40,\"timeLimitEnabled\":false,\"timeLimitSeconds\":60}","whackamole_gs_custom_folders_v1":"[{\"id\":\"folder-1795713172970-8pog\",\"name\":\"Questions 1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (1 items).\",\"accentColor\":\"#2563EB\",\"items\":[\"What is this?\"],\"isBuiltIn\":false,\"createdAt\":1795713172970},{\"id\":\"folder-1795701559751-m8wx\",\"name\":\"Activities Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (8 items).\",\"accentColor\":\"#16A34A\",\"items\":[\"Kick\",\"Punch\",\"Talk\",\"Crawl\",\"Walk\",\"Run\",\"Play\",\"Jump\"],\"isBuiltIn\":false,\"createdAt\":1795701559751},{\"id\":\"folder-1795698172955-mol7\",\"name\":\"Animal Folder\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (5 items).\",\"accentColor\":\"#EA580C\",\"items\":[\"Pig\",\"Hen\",\"Cow\",\"Dog\",\"Cat\"],\"isBuiltIn\":false,\"createdAt\":1795698172954},{\"id\":\"folder-1795690214340-th6m\",\"name\":\"Sentence Folder1\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Sentence\",\"accentColor\":\"#7C3AED\",\"items\":[\"You are pretty.\",\"You are beautiful.\",\"You are gorgeous.\",\"You are fabulous.\",\"You are lovely.\"],\"isBuiltIn\":false,\"createdAt\":1795690214340},{\"id\":\"folder-1797270516645-0fmv\",\"name\":\"Animals GL\",\"category\":\"Vocabulary\",\"grade\":\"Grade 1-3\",\"description\":\"Loaded from Word Fun! GitHub database (5 items).\",\"accentColor\":\"#2563EB\",\"items\":[\"Fish\",\"Goat\",\"Cow\",\"Dog\",\"Cat\"],\"isBuiltIn\":false,\"createdAt\":1797270516645}]","whackamole_gs_campaign_v1":"{\"highestUnlockedStage\":2,\"stageStars\":{\"1\":3},\"stageBestScore\":{\"1\":1910},\"totalCarryoverTime\":42}"}
 
 [GAME_SAVE]
 gameId = cg_68a72f1beb7d462b
