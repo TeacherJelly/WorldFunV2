@@ -1,12 +1,12 @@
 # WORD GENIUS PLAIN-TEXT DATABASE
 FORMAT=WORD_GENIUS_TXT_V1
 LAYER=LAYER_1_WORD_GENIUS
-UPDATED_AT=2026-12-15T17:15:28.060Z
+UPDATED_AT=2026-12-15T17:16:33.592Z
 
 [SETTINGS]
 soundEnabled=true
 soundVolume=0.65
-musicEnabled=false
+musicEnabled=true
 musicVolume=0.25
 showHints=true
 autoCheckWhenFull=true
@@ -165,7 +165,7 @@ description= Sentence
 difficulty=Easy
 isCustom=true
 [WORD]
-id=tw-1797354582144-b08g4
+id=tw-1797354948636-aeis0
 word=[VOCABULARY]
 hint=Spell "[VOCABULARY]"
 photoUrl=
