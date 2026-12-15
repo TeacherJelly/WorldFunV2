@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-15T04:40:25.823Z
+@SAVED_AT: 2026-12-15T04:45:32.415Z
 @FOLDER_COUNT: 1
 @ITEM_COUNT: 5
 @GAME_SAVE_COUNT: 6
@@ -131,7 +131,7 @@ data = {"word_genius_cleared_default_templates_v1":"1","word_genius_folders_v1":
 
 [GAME_SAVE]
 gameId = cg_cf58070141d959e0
-gameTitle = Word Genius v2
+gameTitle = Word Genius
 updatedAt = 2026-12-14T18:07:50.031Z
 relaxedOnlineSandbox = false
 data = {"word_genius_cleared_default_templates_v1":"1","word_genius_quick_profile_prefs_v1":"{\"viewMode\":\"icon\",\"sortMode\":\"newest\"}","word_genius_folders_v1":"[]","word_genius_settings_v1":"{\"soundEnabled\":true,\"soundVolume\":0.65,\"musicEnabled\":true,\"musicVolume\":0.3,\"showHints\":true,\"autoCheckWhenFull\":true,\"showTimer\":true,\"highContrastTiles\":false}","word_genius_profiles_v1":"[]","word_genius_wordfun_override_decision_v1":"yes"}
