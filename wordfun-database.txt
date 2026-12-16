@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-16T05:12:15.386Z
+@SAVED_AT: 2026-12-16T05:14:13.018Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
 @GAME_SAVE_COUNT: 6
@@ -333,9 +333,9 @@ data = {"word_genius_cleared_default_templates_v1":"1","word_genius_folders_v1":
 [GAME_SAVE]
 gameId = cg_3f7dc54b973d0614
 gameTitle = Bubble Pop! Official
-updatedAt = 2026-12-16T05:12:15.382Z
+updatedAt = 2026-12-16T05:14:13.016Z
 relaxedOnlineSandbox = false
-data = {"bubble_pop_settings_v1":"{\"musicEnabled\":true,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}"}
+data = {"bubble_pop_settings_v1":"{\"musicEnabled\":true,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"108"}
 
 [GAME_SAVE]
 gameId = cg_2c6f2ae2176db2d1
