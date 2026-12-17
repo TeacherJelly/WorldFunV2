@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-17T04:49:27.656Z
+@SAVED_AT: 2026-12-17T04:50:48.374Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
 @GAME_SAVE_COUNT: 7
@@ -314,9 +314,9 @@ data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":tr
 [GAME_SAVE]
 gameId = cg_68a72f1beb7d462b
 gameTitle = Bubble Pop! DA
-updatedAt = 2026-12-13T08:30:38.420Z
+updatedAt = 2026-12-17T04:50:48.370Z
 relaxedOnlineSandbox = false
-data = {"bp_seenHowto":"1","bp_best_single_easy_letters_20":"590","bp_best_single_easy_fruits_20":"590","bp_musicVol":"0","bp_musicOn":"1","bp_sfxOn":"1","bp_best_single_easy_animals_20":"590","bp_best_single_normal_family_30":"955","bp_best_single_normal_letters_30":"895"}
+data = {"bp_seenHowto":"1","bp_best_single_easy_letters_20":"590","bp_best_single_easy_fruits_20":"590","bp_musicVol":"0","bp_musicOn":"1","bp_sfxOn":"1","bp_best_single_easy_animals_20":"590","bp_best_single_normal_family_30":"955","bp_best_single_normal_letters_30":"895","bp_best_single_easy_letters_40":"1390"}
 
 [GAME_SAVE]
 gameId = cg_41e6b9169fe3979c
