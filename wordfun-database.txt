@@ -5,14 +5,14 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-18T02:33:37.148Z
+@SAVED_AT: 2026-12-18T02:44:20.486Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
 @GAME_SAVE_COUNT: 7
 
 [SETTINGS]
 gameMode = sentence
-playerMode = single
+playerMode = two
 interactionMode = move_tap
 selectedFolderId = folder-1795690214340-th6m
 showNumberHints = false
