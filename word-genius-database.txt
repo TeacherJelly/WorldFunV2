@@ -1,7 +1,7 @@
 # WORD GENIUS PLAIN-TEXT DATABASE
 FORMAT=WORD_GENIUS_TXT_V1
 LAYER=WORDFUN_DATABASE
-UPDATED_AT=2026-12-19T17:14:02.688Z
+UPDATED_AT=2026-12-19T17:54:47.159Z
 
 [SETTINGS]
 soundEnabled=true
@@ -9,7 +9,7 @@ soundVolume=0.65
 musicEnabled=false
 musicVolume=0.25
 showHints=true
-autoCheckWhenFull=true
+autoCheckWhenFull=false
 showTimer=true
 highContrastTiles=false
 p1Character=cow
@@ -17,9 +17,9 @@ p2Character=fox
 [/SETTINGS]
 
 [WIZARD_SETUP]
-playType=vs
+playType=single
 vsChallengeType=random
-folderId=folder-1797270516645-0fmv
+folderId=campaign-elementary-adventure
 mode=word-mode
 missingLetterCount=2
 missingLetterStrategy=random
@@ -47,6 +47,44 @@ customMissingWords=
 roundsPerMatch=6
 characterId=panda
 createdAt=1797354366134
+[/PROFILE]
+
+[PROFILE]
+id=profile-1797701215373-iq7y
+name= Animals GL · Word Mode
+description=Solo · 6 rounds
+playType=single
+vsChallengeType=same
+folderId=folder-1797270516645-0fmv
+mode=word-mode
+missingLetterCount=2
+missingLetterStrategy=random
+customMissingLetters=A,E,I,O,U
+missingWordCount=2
+missingWordStrategy=keywords
+customMissingWords=
+roundsPerMatch=6
+characterId=panda
+createdAt=1797701215373
+[/PROFILE]
+
+[PROFILE]
+id=profile-1797700476609-ptqe
+name=Word Genius Folder · Word Scramble
+description=Solo · 6 rounds
+playType=single
+vsChallengeType=same
+folderId=custom-1797354742347
+mode=word-scramble
+missingLetterCount=2
+missingLetterStrategy=random
+customMissingLetters=A,E,I,O,U
+missingWordCount=2
+missingWordStrategy=keywords
+customMissingWords=
+roundsPerMatch=6
+characterId=panda
+createdAt=1797700476609
 [/PROFILE]
 
 [FOLDER]
@@ -378,6 +416,375 @@ photoUrl=data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2
 id= custom-1797334231640-3-4
 sentence=You are lovely.
 hint=Arrange the words to complete the sentence
+photoUrl=
+[/SENTENCE]
+[/FOLDER]
+
+[FOLDER]
+id=campaign-elementary-adventure
+name=Game Campaign
+category=Everyday
+description=Built-in campaign templates with words and sentences for all 12 adventure levels.
+difficulty=Medium
+isCustom=false
+[WORD]
+id=camp-g1-w1
+word=cat
+hint=A soft furry pet that says meow.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g1-w2
+word=dog
+hint=A friendly pet that wags its tail.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g1-w3
+word=sun
+hint=The bright star that lights up the day.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g1-w4
+word=hat
+hint=You wear this on top of your head.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g1-w5
+word=cup
+hint=You drink milk or juice from this.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g1-w6
+word=bee
+hint=A buzzing yellow insect that makes honey.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w1
+word=apple
+hint=A crisp red or green orchard fruit.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w2
+word=happy
+hint=Feeling cheerful and ready to smile.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w3
+word=green
+hint=The color of meadow grass and leaves.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w4
+word=water
+hint=Clear liquid that flows in a brook.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w5
+word=cloud
+hint=A fluffy white shape floating in the sky.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g2-w6
+word=plant
+hint=A living thing with roots, stems, and leaves.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w1
+word=garden
+hint=A sunny patch where flowers and vegetables grow.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w2
+word=basket
+hint=A woven container for carrying fruit or bread.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w3
+word=friend
+hint=Someone kind who plays and learns with you.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w4
+word=bridge
+hint=A stone path built over a stream.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w5
+word=season
+hint=Spring, summer, autumn, or winter.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g3-w6
+word=bright
+hint=Full of shining light or clever ideas.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w1
+word=harvest
+hint=Gathering ripe crops from the farm.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w2
+word=lantern
+hint=A glowing lamp you can carry at dusk.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w3
+word=compass
+hint=A tool with a needle that points north.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w4
+word=weather
+hint=Daily rain, wind, clouds, or sunshine.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w5
+word=journal
+hint=A notebook for writing daily thoughts.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g4-w6
+word=whisper
+hint=To speak very softly using just your breath.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w1
+word=explore
+hint=To travel and learn about new places.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w2
+word=ancient
+hint=Belonging to a time very long ago.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w3
+word=migrate
+hint=When birds move far away for a new season.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w4
+word=observe
+hint=To watch carefully and notice small details.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w5
+word=curious
+hint=Eager to ask questions and discover more.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g5-w6
+word=horizon
+hint=The far line where sky appears to meet land.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w1
+word=discovery
+hint=Finding or learning something important and new.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w2
+word=courage
+hint=Being brave even when a task feels hard.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w3
+word=adventure
+hint=An exciting journey full of surprises.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w4
+word=landscape
+hint=A wide view of hills, fields, and cottages.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w5
+word=inspire
+hint=To spark someone to create or do their best.
+photoUrl=
+[/WORD]
+[WORD]
+id=camp-g6-w6
+word=harmony
+hint=When parts work or sound peaceful together.
+photoUrl=
+[/WORD]
+[SENTENCE]
+id=camp-g1-s1
+sentence=The cat naps here.
+hint=A cozy four-word sentence about a sleepy pet.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g1-s2
+sentence=I see the sun.
+hint=Looking up at the bright morning sky.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g1-s3
+sentence=My hat is warm.
+hint=Something cozy to wear on a chilly day.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g1-s4
+sentence=A bee can fly.
+hint=What a buzzing little insect does.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g2-s1
+sentence=We drink clean water daily.
+hint=A healthy habit every single day.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g2-s2
+sentence=The green plant grows tall.
+hint=What happens when a seed gets sunlight and rain.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g2-s3
+sentence=A happy bird sings softly.
+hint=Morning music in the meadow trees.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g2-s4
+sentence=Soft clouds float above us.
+hint=Drifting puffs high in the sky.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g3-s1
+sentence=My friend crosses the bridge.
+hint=Walking safely over the quiet brook.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g3-s2
+sentence=Sweet berries fill the basket.
+hint=Picking fruit from the sunny meadow.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g3-s3
+sentence=Every season brings new weather.
+hint=Spring flowers, summer sun, autumn leaves, and winter.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g3-s4
+sentence=Bright stars glow at night.
+hint=Tiny lights shining high after sunset.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g4-s1
+sentence=We carry a lantern after sunset.
+hint=Lighting the stone path back to the cottage.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g4-s2
+sentence=A brass compass always points north.
+hint=A helpful tool for young hikers.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g4-s3
+sentence=Autumn harvest fills the wooden barn.
+hint=Storing pumpkins, corn, and apples for fall.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g4-s4
+sentence=Soft breezes whisper through tall pines.
+hint=Gentle wind moving through the forest.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g5-s1
+sentence=Curious explorers observe birds in flight.
+hint=Watching carefully to learn how nature works.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g5-s2
+sentence=Geese migrate south before winter arrives.
+hint=A seasonal journey across wide skies.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g5-s3
+sentence=Golden sunlight gleams along the horizon.
+hint=Dawn breaking where land meets the sky.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g5-s4
+sentence=An ancient oak shades the courtyard.
+hint=A very old tree offering cool shelter.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g6-s1
+sentence=Brave hikers admire the peaceful landscape.
+hint=Reaching the summit to take in the view.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g6-s2
+sentence=Great stories inspire young readers daily.
+hint=How books spark imagination and kindness.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g6-s3
+sentence=Courage turns every challenge into growth.
+hint=Staying steady when learning something difficult.
+photoUrl=
+[/SENTENCE]
+[SENTENCE]
+id=camp-g6-s4
+sentence=Gentle music brings harmony to everyone.
+hint=Notes blending smoothly to create peace.
 photoUrl=
 [/SENTENCE]
 [/FOLDER]
