@@ -1,7 +1,7 @@
 # WORD GENIUS PLAIN-TEXT DATABASE
 FORMAT=WORD_GENIUS_TXT_V1
 LAYER=WORDFUN_DATABASE
-UPDATED_AT=2026-12-19T17:11:49.687Z
+UPDATED_AT=2026-12-19T17:14:02.688Z
 
 [SETTINGS]
 soundEnabled=true
@@ -12,14 +12,14 @@ showHints=true
 autoCheckWhenFull=true
 showTimer=true
 highContrastTiles=false
-p1Character=dog
+p1Character=cow
 p2Character=fox
 [/SETTINGS]
 
 [WIZARD_SETUP]
-playType=single
-vsChallengeType=same
-folderId= folder-1795698172955-mol7
+playType=vs
+vsChallengeType=random
+folderId=folder-1797270516645-0fmv
 mode=word-mode
 missingLetterCount=2
 missingLetterStrategy=random
