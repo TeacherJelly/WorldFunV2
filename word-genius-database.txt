@@ -1,7 +1,7 @@
 # WORD GENIUS PLAIN-TEXT DATABASE
 FORMAT=WORD_GENIUS_TXT_V1
-LAYER=WORD_GENIUS_SETTINGS
-UPDATED_AT=2026-12-16T05:11:56.189Z
+LAYER=WORDFUN_DATABASE
+UPDATED_AT=2026-12-19T17:01:25.453Z
 
 [SETTINGS]
 soundEnabled=true
@@ -19,7 +19,7 @@ p2Character=fox
 [WIZARD_SETUP]
 playType=single
 vsChallengeType=same
-folderId= folder-1797270516645-0fmv
+folderId= folder-1795698172955-mol7
 mode=word-mode
 missingLetterCount=2
 missingLetterStrategy=random
@@ -48,9 +48,6 @@ roundsPerMatch=6
 characterId=panda
 createdAt=1797354366134
 [/PROFILE]
-
-
-
 
 [FOLDER]
 id=folder-1797270516645-0fmv
@@ -140,6 +137,12 @@ category=Custom
 description= Loaded from Word Fun! GitHub database (1 items).
 difficulty=Easy
 isCustom=true
+[SENTENCE]
+id= custom-1797334231640-0-0
+sentence=What is this?
+hint=Arrange the words to complete the sentence
+photoUrl=
+[/SENTENCE]
 [/FOLDER]
 
 [FOLDER]
@@ -149,6 +152,54 @@ category=Custom
 description= Loaded from Word Fun! GitHub database (8 items).
 difficulty=Easy
 isCustom=true
+[WORD]
+id= custom-1797334231640-1-0
+word=Kick
+hint=Spell "Kick"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-1
+word=Punch
+hint=Spell "Punch"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-2
+word=Talk
+hint=Spell "Talk"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-3
+word=Crawl
+hint=Spell "Crawl"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-4
+word=Walk
+hint=Spell "Walk"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-5
+word=Run
+hint=Spell "Run"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-6
+word=Play
+hint=Spell "Play"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-1-7
+word=Jump
+hint=Spell "Jump"
+photoUrl=
+[/WORD]
 [/FOLDER]
 
 [FOLDER]
@@ -158,6 +209,36 @@ category=Custom
 description= Loaded from Word Fun! GitHub database (5 items).
 difficulty=Easy
 isCustom=true
+[WORD]
+id= custom-1797334231640-2-0
+word=Pig
+hint=Spell "Pig"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-2-1
+word=Hen
+hint=Spell "Hen"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-2-2
+word=Cow
+hint=Spell "Cow"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-2-3
+word=Dog
+hint=Spell "Dog"
+photoUrl=
+[/WORD]
+[WORD]
+id= custom-1797334231640-2-4
+word=Cat
+hint=Spell "Cat"
+photoUrl=
+[/WORD]
 [/FOLDER]
 
 [FOLDER]
