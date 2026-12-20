@@ -5,10 +5,10 @@
 # ====================================================================
 @VERSION: 5.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-18T03:16:36.956Z
+@SAVED_AT: 2026-12-20T07:03:37.823Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
-@GAME_SAVE_COUNT: 7
+@GAME_SAVE_COUNT: 8
 
 [SETTINGS]
 gameMode = sentence
@@ -350,3 +350,10 @@ gameTitle = Word Genius v2
 updatedAt = 2026-12-18T03:16:36.950Z
 relaxedOnlineSandbox = false
 data = {"word_genius_cleared_default_templates_v1":"1","word_genius_quick_profile_prefs_v1":"{\"viewMode\":\"icon\",\"sortMode\":\"newest\"}","word_genius_folders_v1":"[]","word_genius_settings_v1":"{\"soundEnabled\":false,\"soundVolume\":0.65,\"musicEnabled\":true,\"musicVolume\":0.3,\"showHints\":true,\"autoCheckWhenFull\":true,\"showTimer\":true,\"highContrastTiles\":false}","word_genius_profiles_v1":"[]","word_genius_wordfun_override_decision_v1":"yes"}
+
+[GAME_SAVE]
+gameId = cg_b864eab55d35173a
+gameTitle = Matching Pairs: Word World
+updatedAt = 2026-12-19T16:29:25.748Z
+relaxedOnlineSandbox = true
+data = {}
