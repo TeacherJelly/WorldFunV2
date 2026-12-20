@@ -5,10 +5,10 @@
 # ====================================================================
 @VERSION: 6.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-20T07:17:13.250Z
+@SAVED_AT: 2026-12-20T08:13:44.103Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
-@LAUNCHER_GAME_COUNT: 6
+@LAUNCHER_GAME_COUNT: 8
 @GAME_SAVE_COUNT: 8
 
 [SETTINGS]
@@ -294,10 +294,10 @@ isCustom = true
 imageUrl = data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2236%22%20fill%3D%22%23F8FAFC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2264%22%20fill%3D%22%23F43F5E%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%22100%22%20r%3D%2254%22%20fill%3D%22none%22%20stroke%3D%22%23FFFFFF%22%20stroke-width%3D%224%22%20stroke-dasharray%3D%228%208%22%20opacity%3D%220.6%22%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22100%22%20y%3D%22122%22%20text-anchor%3D%22middle%22%20font-size%3D%2272%22%20font-weight%3D%22900%22%20font-family%3D%22Fredoka%2C%20sans-serif%22%20fill%3D%22%23FFFFFF%22%3EY%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E
 
 [ITEM]
-id = custom-1797334231640-3-4
+id = cg_3f7dc54b973d0614
 folderId = folder-1795690214340-th6m
 mode = spelling
-category = Vocabulary
+category = Arcade
 text = You are lovely.
 isCustom = true
 imagePreset = rose
@@ -347,7 +347,7 @@ libraryMergedAt = 2026-12-15T15:49:36.505Z
 mergedFolderCount = 5
 mergedItemCount = 24
 createdAt = 2026-12-15T15:29:29.148Z
-updatedAt = 2026-12-16T02:37:35.069Z
+updatedAt = 2026-12-20T07:48:49.391Z
 
 [LAUNCHER_GAME]
 id = cg_6ed52e2c30486ebb
@@ -369,7 +369,24 @@ libraryMergedAt = 2026-12-15T05:09:18.781Z
 mergedFolderCount = 1
 mergedItemCount = 5
 createdAt = 2026-12-14T03:13:31.762Z
-updatedAt = 2026-12-16T02:37:35.080Z
+updatedAt = 2026-12-20T07:48:49.410Z
+
+[LAUNCHER_GAME]
+id = cg_cf58070141d959e0
+title = Word Genius v2
+subtitle = Word and Sentence Game
+category = Arcade
+playersLabel = 1–2 Players
+description = Word and Sentence Game
+sourceType = vite_react_offline
+availability = offline
+coverAccent = emerald
+fileCount = 184
+bundleSizeBytes = 5723904
+compilerEngine = esbuild-server
+relaxedOnlineSandbox = false
+createdAt = 2026-12-10T16:37:54.617Z
+updatedAt = 2026-12-10T16:37:58.793Z
 
 [LAUNCHER_GAME]
 id = cg_68a72f1beb7d462b
@@ -390,7 +407,7 @@ libraryMergedAt = 2026-12-13T08:30:38.420Z
 mergedFolderCount = 4
 mergedItemCount = 19
 createdAt = 2026-12-10T11:55:14.189Z
-updatedAt = 2026-12-13T08:30:38.420Z
+updatedAt = 2026-12-20T07:48:49.433Z
 
 [LAUNCHER_GAME]
 id = cg_9388bef1f82095c2
@@ -411,7 +428,7 @@ libraryMergedAt = 2026-12-13T08:30:52.925Z
 mergedFolderCount = 4
 mergedItemCount = 19
 createdAt = 2026-12-10T11:49:01.905Z
-updatedAt = 2026-12-13T08:30:52.925Z
+updatedAt = 2026-12-20T07:48:49.460Z
 
 [LAUNCHER_GAME]
 id = cg_3f7dc54b973d0614
@@ -432,7 +449,24 @@ libraryMergedAt = 2026-12-15T05:33:41.079Z
 mergedFolderCount = 1
 mergedItemCount = 5
 createdAt = 2026-12-10T11:32:54.266Z
-updatedAt = 2026-12-15T05:33:41.079Z
+updatedAt = 2026-12-20T07:48:49.493Z
+
+[LAUNCHER_GAME]
+id = cg_ea4a3ebf393f362e
+title = Word Genius v1
+subtitle = Word Creative Fun Game
+category = Arcade
+playersLabel = 1–2 Players
+description = Word and sentence game.
+sourceType = vite_react_offline
+availability = offline
+coverAccent = coral
+fileCount = 139
+bundleSizeBytes = 4517439
+compilerEngine = esbuild-server
+relaxedOnlineSandbox = false
+createdAt = 2026-12-09T15:21:54.598Z
+updatedAt = 2026-12-10T17:47:01.042Z
 
 [GAME_SAVES]
 # Each [GAME_SAVE] block stores saved settings and setups for an installed/compiled game.
@@ -466,9 +500,9 @@ data = {"word_genius_cleared_default_templates_v1":"1","word_genius_folders_v1":
 [GAME_SAVE]
 gameId = cg_3f7dc54b973d0614
 gameTitle = Bubble Pop! Official
-updatedAt = 2026-12-17T03:03:58.669Z
+updatedAt = 2026-12-20T08:13:44.087Z
 relaxedOnlineSandbox = false
-data = {"bubble_pop_settings_v1":"{\"musicEnabled\":true,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"625"}
+data = {"bubble_pop_settings_v1":"{\"musicEnabled\":true,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1325"}
 
 [GAME_SAVE]
 gameId = cg_2c6f2ae2176db2d1
