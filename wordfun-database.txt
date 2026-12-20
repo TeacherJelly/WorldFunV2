@@ -5,7 +5,7 @@
 # ====================================================================
 @VERSION: 6.0
 @APP: Word Fun!: Kiddy Vocabulary Connect
-@SAVED_AT: 2026-12-20T15:37:40.311Z
+@SAVED_AT: 2026-12-20T15:38:16.414Z
 @FOLDER_COUNT: 5
 @ITEM_COUNT: 24
 @LAUNCHER_GAME_COUNT: 6
@@ -458,9 +458,9 @@ data = {"whackamole_gs_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":tr
 [GAME_SAVE]
 gameId = cg_3f7dc54b973d0614
 gameTitle = Bubble Pop! Official
-updatedAt = 2026-12-20T15:37:40.294Z
+updatedAt = 2026-12-20T15:38:16.397Z
 relaxedOnlineSandbox = false
-data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1325"}
+data = {"bubble_pop_settings_v1":"{\"musicEnabled\":false,\"soundEnabled\":true,\"musicVolume\":0.45,\"soundVolume\":0.75,\"readAloudEnabled\":true,\"largeTextMode\":false,\"gentleSpeedMode\":false}","bubble_pop_best_score_v1":"1628"}
 
 [GAME_SAVE]
 gameId = cg_2c6f2ae2176db2d1
